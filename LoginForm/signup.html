@@ -34,9 +34,10 @@
       <img src="../assets/img/logo.png" alt="CTU Logo" class="ctu-logo" />
       <img src="../assets/img/system-logo.jpg" alt="System Logo" class="system-logo" />
     </div>
-    <div class="brand-text">
-      <h1>CTU</h1>
-      <p>Document<br />Tracking System</p>
+    <div>
+      <h1>
+        CTU<span>Document<br />Tracking System</span>
+      </h1>
     </div>
   </div>
 
@@ -77,8 +78,9 @@
       <span class="icon"><i class="bi bi-person-badge-fill"></i></span>
       <select id="role" name="role" class="input-select" required>
         <option value="" disabled selected>Select Your Role</option>
-        <option value="User">User</option>
-        <option value="Administrator">Administrator</option>
+        <option value="Office Staff">Office Staff</option>
+        <option value="Non-Teaching Staff">Non-Teaching Staff</option>
+        <option value="Chairperson">Chairperson</option>
       </select>
     </div>
 
@@ -160,6 +162,12 @@ function setupToggle(btnId, inputId) {
 setupToggle('togglePassword', 'password');
 setupToggle('toggleConfirm', 'confirmPassword');
 
+function resetSignupBtn() {
+  const btn = document.getElementById('signupBtn');
+  btn.disabled = false;
+  btn.innerHTML = '<i class="bi bi-person-plus-fill"></i> Sign Up';
+}
+
 document.getElementById('signupForm').addEventListener('submit', async (e) => {
   e.preventDefault();
   const fullName = document.getElementById('fullName').value.trim();
@@ -190,9 +198,16 @@ document.getElementById('signupForm').addEventListener('submit', async (e) => {
     showToast('Please agree to the Terms & Conditions and Privacy Policy.', true);
     return;
   }
+  const allowedRoles = ['Office Staff', 'Non-Teaching Staff', 'Chairperson'];
+  if (!allowedRoles.includes(role)) {
+    showToast('Only Office Staff, Non-Teaching Staff, and Chairperson can self-register.', true);
+    return;
+  }
 
+  // LOADING FIRST - Sending Code...
   btn.disabled = true;
-  btn.textContent = 'Creating Account...';
+  btn.innerHTML = '<i class="bi bi-arrow-repeat spin-icon"></i> Sending Code...';
+  showToast('Sending verification code to your Gmail... Please wait.');
 
   const formData = new FormData();
   formData.append('full_name', fullName);
@@ -202,23 +217,23 @@ document.getElementById('signupForm').addEventListener('submit', async (e) => {
   formData.append('office', office);
 
   try {
-    const res = await fetch('/ctu-dts/register.php', { method: 'POST', body: formData });
+    const res = await fetch('../register.php', { method: 'POST', body: formData });
     const data = await res.json();
     if (data.success) {
-      showToast(data.message);
+      // Code sent - keep loading, then go to verify
+      btn.innerHTML = '<i class="bi bi-check-circle-fill"></i> Code Sent! Redirecting...';
+      showToast('Verification code sent! Check your Gmail.');
       localStorage.setItem('verify_email', email);
       setTimeout(() => {
-        window.location.href = '/ctu-dts/verify.html?email=' + encodeURIComponent(email);
-      }, 1000);
+        window.location.href = 'verify.html?email=' + encodeURIComponent(email);
+      }, 1200);
     } else {
       showToast(data.message, true);
-      btn.disabled = false;
-      btn.innerHTML = '<i class="bi bi-person-plus-fill"></i> Sign Up';
+      resetSignupBtn();
     }
   } catch (err) {
     showToast('Connection failed. Please check XAMPP Apache and MySQL.', true);
-    btn.disabled = false;
-    btn.innerHTML = '<i class="bi bi-person-plus-fill"></i> Sign Up';
+    resetSignupBtn();
   }
 });
 </script>

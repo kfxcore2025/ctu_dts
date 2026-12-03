@@ -3,490 +3,519 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>CTU Daanbantayan - Document Tracking System | Login</title>
+    <title>DocTraCode | CTU DTS</title>
     <link
-      href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700;800&display=swap"
+      href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;600;700;800;900&family=JetBrains+Mono:wght@500;700&display=swap"
       rel="stylesheet"
     />
-    <link
-      rel="stylesheet"
-      href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css"
-    />
-    <link rel="stylesheet" href="../assets/css/login.css" />
     <style>
-      /* Toast only - same bubble as signup */
-      .toast-wrap {
+      * {
+        margin: 0;
+        padding: 0;
+        box-sizing: border-box;
+      }
+      body {
+        background: #000;
+        font-family: "Poppins", sans-serif;
+        overflow: hidden;
+        height: 100vh;
+        color: #fff;
+      }
+
+      /* Cinematic letterbox bars */
+      .bar {
         position: fixed;
-        bottom: 24px;
-        right: 24px;
-        z-index: 9999;
+        left: 0;
+        width: 100%;
+        height: 0;
+        background: #000;
+        z-index: 50;
+        transition: height 0.8s ease;
+      }
+      .bar.top {
+        top: 0;
+      }
+      .bar.bottom {
+        bottom: 0;
+      }
+      body.play .bar {
+        height: 9vh;
+      }
+
+      /* Background */
+      .bg {
+        position: fixed;
+        inset: 0;
+        background: radial-gradient(
+          ellipse at center,
+          #3a0a0a 0%,
+          #140303 55%,
+          #000 100%
+        );
+        opacity: 0;
+        transition: opacity 1.2s ease;
+      }
+      body.play .bg {
+        opacity: 1;
+      }
+      .bg::after {
+        content: "";
+        position: absolute;
+        inset: 0;
+        background: url("../assets/img/campus.jpg") center/cover no-repeat;
+        opacity: 0.18;
+        filter: blur(2px) brightness(0.7);
+      }
+
+      /* Center stage */
+      .stage {
+        position: relative;
+        z-index: 10;
+        height: 100vh;
         display: flex;
         flex-direction: column;
-        gap: 10px;
-        align-items: flex-end;
-      }
-      .toast-bubble {
-        display: flex;
-        align-items: flex-start;
-        gap: 10px;
-        max-width: 380px;
-        background: #fff;
-        border-left: 5px solid #5a1111;
-        border-radius: 14px 14px 14px 4px;
-        box-shadow: 0 12px 30px rgba(0, 0, 0, 0.18);
-        padding: 13px 16px;
-        font-family: "Poppins", sans-serif;
-        font-size: 13.5px;
-        line-height: 1.5;
-        color: #333;
-        animation: toastIn 0.35s ease;
-      }
-      .toast-bubble.error {
-        border-left-color: #c0392b;
-      }
-      .toast-bubble.success {
-        border-left-color: #1e8e3e;
-      }
-      .toast-bubble .toast-icon {
-        width: 32px;
-        height: 32px;
-        flex-shrink: 0;
-        border-radius: 50%;
-        display: flex;
         align-items: center;
         justify-content: center;
-        background: #5a1111;
-        color: #fff;
-        font-size: 16px;
+        text-align: center;
+        padding: 0 20px;
       }
-      .toast-bubble.error .toast-icon {
-        background: #c0392b;
+      .logo {
+        width: 92px;
+        height: 92px;
+        border-radius: 50%;
+        object-fit: cover;
+        border: 3px solid #e8c84a;
+        box-shadow:
+          0 0 0 4px rgba(232, 200, 74, 0.15),
+          0 0 40px rgba(232, 200, 74, 0.35);
+        opacity: 0;
+        transform: scale(0.7);
       }
-      .toast-bubble.success .toast-icon {
-        background: #1e8e3e;
+      body.play .logo {
+        animation: logoIn 1s ease 0.2s forwards;
       }
-      .toast-bubble b {
-        display: block;
-        font-size: 13px;
-        color: #5a1111;
-        margin-bottom: 2px;
+      @keyframes logoIn {
+        to {
+          opacity: 1;
+          transform: scale(1);
+        }
       }
-      .toast-bubble.error b {
-        color: #c0392b;
+
+      .eyebrow {
+        margin-top: 22px;
+        font-size: 11px;
+        letter-spacing: 5px;
+        color: #e8c84a;
+        font-weight: 700;
+        opacity: 0;
       }
-      .toast-bubble.success b {
-        color: #1e8e3e;
+      body.play .eyebrow {
+        animation: fadeUp 0.8s ease 0.8s forwards;
       }
-      .toast-close {
-        background: none;
-        border: none;
-        cursor: pointer;
-        font-size: 18px;
-        color: #999;
-        line-height: 1;
-        padding: 0;
-      }
-      @keyframes toastIn {
+      @keyframes fadeUp {
         from {
           opacity: 0;
-          transform: translateY(16px) scale(0.96);
+          transform: translateY(14px);
         }
         to {
           opacity: 1;
-          transform: translateY(0) scale(1);
+          transform: translateY(0);
         }
       }
-      @keyframes toastOut {
-        to {
-          opacity: 0;
-          transform: translateY(10px);
+
+      .title {
+        margin-top: 8px;
+        font-size: clamp(42px, 8vw, 72px);
+        font-weight: 900;
+        line-height: 1;
+        letter-spacing: -1px;
+        opacity: 0;
+      }
+      .title span {
+        color: #e8c84a;
+      }
+      body.play .title {
+        animation: fadeUp 0.8s ease 1s forwards;
+      }
+
+      .subtitle {
+        margin-top: 10px;
+        font-size: 13px;
+        letter-spacing: 2px;
+        color: rgba(255, 255, 255, 0.75);
+        opacity: 0;
+      }
+      body.play .subtitle {
+        animation: fadeUp 0.8s ease 1.2s forwards;
+      }
+
+      /* DocTraCode typing box */
+      .code-box {
+        margin-top: 28px;
+        background: rgba(0, 0, 0, 0.55);
+        border: 1px solid rgba(232, 200, 74, 0.45);
+        border-radius: 12px;
+        padding: 14px 20px;
+        min-width: 300px;
+        opacity: 0;
+      }
+      body.play .code-box {
+        animation: fadeUp 0.8s ease 1.5s forwards;
+      }
+      .code-label {
+        font-size: 10px;
+        letter-spacing: 3px;
+        color: #e8c84a;
+        font-weight: 700;
+      }
+      .code-text {
+        margin-top: 4px;
+        font-family: "JetBrains Mono", monospace;
+        font-size: 22px;
+        font-weight: 700;
+        letter-spacing: 2px;
+        color: #fff;
+        min-height: 28px;
+      }
+      .code-text::after {
+        content: "|";
+        color: #e8c84a;
+        animation: blink 0.8s infinite;
+      }
+      @keyframes blink {
+        0%,
+        100% {
+          opacity: 1;
         }
+        50% {
+          opacity: 0;
+        }
+      }
+
+      .welcome {
+        margin-top: 18px;
+        font-size: 15px;
+        color: rgba(255, 255, 255, 0.9);
+        opacity: 0;
+      }
+      .welcome b {
+        color: #fff;
+      }
+      body.play .welcome {
+        animation: fadeUp 0.8s ease 2.4s forwards;
+      }
+
+      /* Loading - WITH % */
+      .loading-wrap {
+        margin-top: 28px;
+        width: min(380px, 82vw);
+        opacity: 0;
+      }
+      body.play .loading-wrap {
+        animation: fadeUp 0.5s ease 2.6s forwards;
+      }
+      .loading-top {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-bottom: 8px;
+      }
+      .loading-stage {
+        font-size: 12px;
+        letter-spacing: 1px;
+        color: rgba(255, 255, 255, 0.85);
+        font-weight: 600;
+      }
+      .loading-pct {
+        font-family: "JetBrains Mono", monospace;
+        font-size: 20px;
+        font-weight: 700;
+        color: #e8c84a;
+      }
+      .progress-wrap {
+        width: 100%;
+        height: 6px;
+        background: rgba(255, 255, 255, 0.15);
+        border-radius: 99px;
+        overflow: hidden;
+      }
+      .progress-bar {
+        height: 100%;
+        width: 0%;
+        background: #e8c84a;
+        border-radius: 99px;
+        transition: width 0.25s ease;
+        box-shadow: 0 0 12px rgba(232, 200, 74, 0.7);
+      }
+      .loading-steps {
+        display: flex;
+        justify-content: space-between;
+        margin-top: 10px;
+        font-size: 10px;
+        letter-spacing: 1px;
+        color: rgba(255, 255, 255, 0.45);
+      }
+      .loading-steps span.active {
+        color: #e8c84a;
+        font-weight: 700;
+      }
+      .loading-steps span.done {
+        color: rgba(255, 255, 255, 0.85);
+      }
+
+      .skip {
+        position: fixed;
+        bottom: calc(9vh + 18px);
+        right: 22px;
+        z-index: 60;
+        background: rgba(255, 255, 255, 0.12);
+        border: 1px solid rgba(255, 255, 255, 0.25);
+        color: #fff;
+        padding: 8px 14px;
+        border-radius: 99px;
+        font-size: 12px;
+        font-weight: 600;
+        cursor: pointer;
+        font-family: "Poppins", sans-serif;
+      }
+      .skip:hover {
+        background: rgba(255, 255, 255, 0.22);
+      }
+      .fade-out {
+        transition: opacity 0.6s ease;
+        opacity: 0 !important;
       }
     </style>
   </head>
   <body>
-    <div class="corner corner-tl"></div>
-    <div class="corner corner-br"></div>
-    <div class="tagline">Track. Manage. Move Forward.</div>
+    <div class="bg"></div>
+    <div class="bar top"></div>
+    <div class="bar bottom"></div>
 
-    <div class="card">
-      <div class="card-top"></div>
-      <div class="card-top-gold"></div>
-
-      <div class="brand">
-        <div class="logos">
-          <img src="../assets/img/logo.png" alt="CTU Logo" class="ctu-logo" />
-          <img
-            src="../assets/img/system-logo.jpg"
-            alt="System Logo"
-            class="system-logo"
-          />
-        </div>
-        <div>
-          <h1>
-            CTU<span>Document<br />Tracking System</span>
-          </h1>
-        </div>
+    <div class="stage" id="stage">
+      <img src="../assets/img/system-logo.jpg" class="logo" alt="CTU Logo" />
+      <div class="eyebrow">
+        CEBU TECHNOLOGICAL UNIVERSITY &bull; DAANBANTAYAN
+      </div>
+      <h1 class="title">Doc<span>Tra</span>Code</h1>
+      <div class="subtitle">
+        DOCUMENT TRACKING SYSTEM &bull; CENTRALIZED &amp; AUTOMATED
       </div>
 
-      <div class="divider"><span>CEBU TECHNOLOGICAL UNIVERSITY</span></div>
-
-      <h2>Login to Your Account</h2>
-      <p class="sub">
-        Centralized and Automated Platform<br />Access the system to track and
-        manage documents.
-      </p>
-
-      <form id="loginForm" onsubmit="doLogin(event)">
-        <label>Email Address</label>
-        <div class="input">
-          <span class="icon"><i class="bi bi-envelope"></i></span>
-          <input
-            type="email"
-            name="email"
-            id="loginEmail"
-            placeholder="Enter your Gmail address"
-            required
-          />
-        </div>
-
-        <label>Password</label>
-        <div class="input">
-          <span class="icon"><i class="bi bi-lock-fill"></i></span>
-          <input
-            type="password"
-            name="password"
-            id="password"
-            placeholder="Password"
-            required
-          />
-          <span class="eye" onclick="togglePassword()">
-            <i class="bi bi-eye-fill" id="eyeOpen"></i>
-            <i
-              class="bi bi-eye-slash-fill"
-              id="eyeClosed"
-              style="display: none"
-            ></i>
-          </span>
-        </div>
-
-        <div class="row">
-          <label class="remember"><input type="checkbox" /> Remember Me</label>
-          <a href="#" onclick="showForgot(event)">Forgot Password?</a>
-        </div>
-
-        <button class="btn" type="submit" id="loginBtn">
-          <i class="bi bi-box-arrow-in-right"></i> &nbsp; Login
-        </button>
-      </form>
-
-      <!-- FORGOT PASSWORD - Step 1: Email -->
-      <div id="forgotStep" style="display: none; margin-top: 20px">
-        <h2 style="font-size: 20px">Forgot Password</h2>
-        <p class="sub">Enter your Gmail to receive a reset code.</p>
-        <form onsubmit="sendReset(event)">
-          <label>Email Address</label>
-          <div class="input">
-            <span class="icon"><i class="bi bi-envelope"></i></span>
-            <input
-              type="email"
-              id="forgotEmail"
-              placeholder="Enter your Gmail address"
-              required
-            />
-          </div>
-          <button class="btn" type="submit">Send Reset Code</button>
-          <button class="btn btn-ghost" type="button" onclick="backToLogin()">
-            Back to Login
-          </button>
-        </form>
+      <div class="code-box">
+        <div class="code-label">TRACKING CODE</div>
+        <div class="code-text" id="codeText"></div>
       </div>
 
-      <!-- FORGOT PASSWORD - Step 2: Code + New Password -->
-      <div id="resetStep" style="display: none; margin-top: 20px">
-        <h2 style="font-size: 20px">Reset Password</h2>
-        <p class="sub">
-          Enter the 6-digit code sent to <b id="resetEmailShow"></b>
-        </p>
-        <form onsubmit="doReset(event)">
-          <label>Reset Code</label>
-          <div class="input">
-            <span class="icon"><i class="bi bi-shield-lock-fill"></i></span>
-            <input
-              type="text"
-              id="resetCode"
-              maxlength="6"
-              placeholder="6-digit code"
-              required
-            />
-          </div>
-          <label>New Password</label>
-          <div class="input">
-            <span class="icon"><i class="bi bi-lock-fill"></i></span>
-            <input
-              type="password"
-              id="newPass"
-              placeholder="New strong password"
-              required
-            />
-          </div>
-          <label>Confirm New Password</label>
-          <div class="input">
-            <span class="icon"><i class="bi bi-lock-fill"></i></span>
-            <input
-              type="password"
-              id="newPass2"
-              placeholder="Re-enter new password"
-              required
-            />
-          </div>
-          <button class="btn" type="submit">Reset Password</button>
-          <button class="btn btn-ghost" type="button" onclick="backToLogin()">
-            Back to Login
-          </button>
-        </form>
-      </div>
+      <div class="welcome">Welcome back, <b id="welcomeName">User</b></div>
 
-      <div class="or" id="orDivider">or</div>
-      <p class="signup-link" id="signupLink">
-        Don't have an account? <a href="signup.html">Sign Up</a>
-      </p>
-
-      <div class="footer">
-        © 2026 Cebu Technological University — Daanbantayan Campus<br />Document
-        Tracking System • Web-Based
+      <!-- LOADING WITH % -->
+      <div class="loading-wrap">
+        <div class="loading-top">
+          <span class="loading-stage" id="stageText">Authenticating...</span>
+          <span class="loading-pct" id="pctText">0%</span>
+        </div>
+        <div class="progress-wrap">
+          <div class="progress-bar" id="progressBar"></div>
+        </div>
+        <div class="loading-steps">
+          <span id="step1">AUTH</span>
+          <span id="step2">DOCUMENTS</span>
+          <span id="step3">QR CODE</span>
+          <span id="step4">DASHBOARD</span>
+        </div>
       </div>
-      <div class="footer-bottom-gold"></div>
-      <div class="footer-bottom"></div>
     </div>
 
-    <div class="toast-wrap" id="toastWrap"></div>
+    <button class="skip" id="skipBtn" type="button">Skip &rarr;</button>
 
     <script>
-      function showToast(message, type = "error") {
-        const wrap = document.getElementById("toastWrap");
-        const bubble = document.createElement("div");
-        bubble.className = "toast-bubble " + type;
-        const title =
-          type === "success"
-            ? "Success"
-            : type === "error"
-              ? "Something went wrong"
-              : "Notice";
-        const icon =
-          type === "success"
-            ? "bi-check-circle-fill"
-            : type === "error"
-              ? "bi-exclamation-circle-fill"
-              : "bi-info-circle-fill";
-        bubble.innerHTML = `<div class="toast-icon"><i class="bi ${icon}"></i></div><div style="flex:1"><b>${title}</b><span>${message}</span></div><button class="toast-close" onclick="this.parentElement.remove()">&times;</button>`;
-        wrap.appendChild(bubble);
+      document.body.classList.add("play");
+
+      const params = new URLSearchParams(window.location.search);
+      const role = (
+        params.get("role") ||
+        localStorage.getItem("ctu_user_role") ||
+        "User"
+      ).toLowerCase();
+      const name =
+        params.get("name") || localStorage.getItem("ctu_user_name") || "User";
+      document.getElementById("welcomeName").textContent = name;
+
+      // DocTraCode typing
+      const office = localStorage.getItem("ctu_user_office") || "MIS";
+      const short =
+        office
+          .replace(/[^A-Za-z]/g, "")
+          .substring(0, 3)
+          .toUpperCase() || "MIS";
+      const fullCode = "DOC-" + short + "-0000001";
+      const codeEl = document.getElementById("codeText");
+      let i = 0;
+      const typeTimer = setInterval(() => {
+        codeEl.textContent = fullCode.slice(0, i + 1);
+        i++;
+        if (i >= fullCode.length) clearInterval(typeTimer);
+      }, 90);
+
+      // SLOWER, HALF BY HALF - 4 stages, 2 seconds each = 8 seconds total
+      // Stage 1: 0% -> 25%   Authenticating...
+      // Stage 2: 25% -> 50%  Loading Documents...
+      // Stage 3: 50% -> 75%  Verifying QR Code...
+      // Stage 4: 75% -> 100% Opening Dashboard...
+      const stages = [
+        { to: 25, label: "Authenticating...", step: "step1" },
+        { to: 50, label: "Loading Documents...", step: "step2" },
+        { to: 75, label: "Verifying QR Code...", step: "step3" },
+        { to: 100, label: "Opening Dashboard...", step: "step4" },
+      ];
+
+      const bar = document.getElementById("progressBar");
+      const pctText = document.getElementById("pctText");
+      const stageText = document.getElementById("stageText");
+
+      let currentPct = 0;
+      let stageIndex = 0;
+      let done = false;
+
+      function go() {
+        if (done) return;
+        done = true;
+        document.getElementById("stage").classList.add("fade-out");
         setTimeout(() => {
-          bubble.style.animation = "toastOut .3s ease forwards";
-          setTimeout(() => bubble.remove(), 300);
-        }, 4500);
-      }
-      function resetLoginBtn() {
-        const btn = document.getElementById("loginBtn");
-        btn.disabled = false;
-        btn.innerHTML = '<i class="bi bi-box-arrow-in-right"></i> &nbsp; Login';
-      }
-      function togglePassword() {
-        const pass = document.getElementById("password");
-        const open = document.getElementById("eyeOpen");
-        const closed = document.getElementById("eyeClosed");
-        if (pass.type === "password") {
-          pass.type = "text";
-          open.style.display = "none";
-          closed.style.display = "inline";
-        } else {
-          pass.type = "password";
-          open.style.display = "inline";
-          closed.style.display = "none";
-        }
-      }
-
-      // Save login info for Routing canAct() check.
-      // Routing needs these to know: (1) ikaw ba nag-submit? (2) ano office mo?
-      function saveLoginSession(data, typedEmail) {
-        const user = data.user || data.data || {};
-        const email = (user.email || data.email || typedEmail || "")
-          .toLowerCase()
-          .trim();
-        const office = (
-          user.office ||
-          user.office_department ||
-          data.office ||
-          ""
-        ).trim();
-        const role = (user.role || data.role || "").trim();
-        const name = (
-          user.full_name ||
-          user.name ||
-          data.full_name ||
-          ""
-        ).trim();
-
-        if (email) {
-          localStorage.setItem("ctu_user_email", email);
-          localStorage.setItem("user_email", email);
-          localStorage.setItem("email", email);
-        }
-        if (office) {
-          localStorage.setItem("ctu_user_office", office);
-          localStorage.setItem("user_office", office);
-        }
-        if (role) localStorage.setItem("ctu_user_role", role);
-        if (name) localStorage.setItem("ctu_user_name", name);
-        return { email: email, office: office, role: role, name: name };
-      }
-
-      // Huwag palitan yung folder name. Ang totoong folder ay "Admin" at "User".
-      // Yung "Administrator" ay label lang sa loob ng system, hindi folder name.
-      function normalizeRedirect(path) {
-        if (!path) return "";
-        return String(path).trim();
-      }
-
-      async function doLogin(e) {
-        e.preventDefault();
-        const form = document.getElementById("loginForm");
-        const fd = new FormData(form);
-        const typedEmail = document.getElementById("loginEmail").value.trim();
-        const btn = document.getElementById("loginBtn");
-        btn.disabled = true;
-        btn.innerHTML = "Logging in...";
-        try {
-          const res = await fetch("../login.php", { method: "POST", body: fd });
-          const txt = await res.text();
-          let data;
-          try {
-            data = JSON.parse(txt);
-          } catch {
-            showToast("Server error. Please try again.", "error");
-            resetLoginBtn();
-            return;
+          if (role === "administrator" || role === "admin") {
+            window.location.href = "../Admin/dashboard_admin.html";
+          } else {
+            window.location.href = "../User/dashboard_user.html";
           }
-          if (!data.success) {
-            showToast(data.message || "Invalid email or password.", "error");
-            resetLoginBtn();
+        }, 600);
+      }
+
+      // Start loading after intro (2.5s) so hindi sabay sa logo animation
+      setTimeout(() => {
+        const loader = setInterval(() => {
+          if (done) {
+            clearInterval(loader);
             return;
           }
 
-          // Save session BEFORE redirect - kailangan to ng Routing
-          const saved = saveLoginSession(data, typedEmail);
-
-          showToast("Login successful. Redirecting...", "success");
-
-          // Role-based redirect - role ang masusunod, hindi yung data.redirect lang.
-          // Binabasa natin lahat ng posibleng lugar: data.role, data.user.role, data.data.role
-          const role =
-            (data.user && data.user.role) ||
-            data.role ||
-            (data.data && data.data.role) ||
-            saved.role ||
-            "";
-          const displayName = saved.name || typedEmail;
-
-          setTimeout(() => {
-            // CINEMATIC - lahat ng role dadaan sa DocTraCode cinematic
-            // Cinematic na mismo magde-decide kung Admin o User dashboard
-            window.location.href =
-              "cinematic.html?role=" + encodeURIComponent(role) +
-              "&name=" + encodeURIComponent(displayName);
-          }, 600);
-        } catch (err) {
-          showToast(
-            "Cannot connect to server. Please check if XAMPP is running.",
-            "error",
-          );
-          resetLoginBtn();
-        }
-      }
-
-      function showForgot(e) {
-        e.preventDefault();
-        document.getElementById("loginForm").style.display = "none";
-        document.getElementById("forgotStep").style.display = "block";
-        document.getElementById("resetStep").style.display = "none";
-        document.getElementById("orDivider").style.display = "none";
-        document.getElementById("signupLink").style.display = "none";
-      }
-      function backToLogin() {
-        document.getElementById("loginForm").style.display = "block";
-        document.getElementById("forgotStep").style.display = "none";
-        document.getElementById("resetStep").style.display = "none";
-        document.getElementById("orDivider").style.display = "block";
-        document.getElementById("signupLink").style.display = "block";
-      }
-      async function sendReset(e) {
-        e.preventDefault();
-        const email = document.getElementById("forgotEmail").value.trim();
-        if (!email.endsWith("@gmail.com")) {
-          showToast("Please use a Gmail address.", "error");
-          return;
-        }
-        const fd = new FormData();
-        fd.append("email", email);
-        fd.append("action", "send");
-        try {
-          const res = await fetch("../forgot.php", {
-            method: "POST",
-            body: fd,
-          });
-          const data = await res.json();
-          showToast(data.message, data.success ? "success" : "error");
-          if (data.success) {
-            document.getElementById("resetEmailShow").textContent = email;
-            document.getElementById("forgotStep").style.display = "none";
-            document.getElementById("resetStep").style.display = "block";
+          const target = stages[stageIndex];
+          if (!target) {
+            clearInterval(loader);
+            go();
+            return;
           }
-        } catch (err) {
-          showToast(
-            "Cannot connect to server. Please check if XAMPP is running.",
-            "error",
-          );
-        }
-      }
-      async function doReset(e) {
-        e.preventDefault();
-        const email = document.getElementById("forgotEmail").value.trim();
-        const code = document.getElementById("resetCode").value.trim();
-        const p1 = document.getElementById("newPass").value;
-        const p2 = document.getElementById("newPass2").value;
-        if (p1 !== p2) {
-          showToast("Passwords do not match.", "error");
-          return;
-        }
-        if (
-          !/^(?=.*[a-z])(?=.*[A-Z])(?=.*\d)(?=.*[^A-Za-z0-9]).{8,}$/.test(p1)
-        ) {
-          showToast(
-            "Password must be 8+ characters with uppercase, lowercase, number and symbol.",
-            "error",
-          );
-          return;
-        }
-        const fd = new FormData();
-        fd.append("email", email);
-        fd.append("code", code);
-        fd.append("new_password", p1);
-        fd.append("action", "reset");
-        try {
-          const res = await fetch("../forgot.php", {
-            method: "POST",
-            body: fd,
-          });
-          const data = await res.json();
-          showToast(data.message, data.success ? "success" : "error");
-          if (data.success) backToLogin();
-        } catch (err) {
-          showToast(
-            "Cannot connect to server. Please check if XAMPP is running.",
-            "error",
-          );
-        }
-      }
+
+          // Slow increment: +1% every 80ms = ~2 seconds per stage
+          currentPct += 1;
+          bar.style.width = currentPct + "%";
+          pctText.textContent = currentPct + "%";
+          stageText.textContent = target.label;
+
+          // Highlight current step
+          document
+            .querySelectorAll(".loading-steps span")
+            .forEach((el, idx) => {
+              el.classList.remove("active", "done");
+              if (idx < stageIndex) el.classList.add("done");
+              if (idx === stageIndex) el.classList.add("active");
+            });
+
+          // Stage complete - pause a bit (half-second hold) before next stage
+          if (currentPct >= target.to) {
+            clearInterval(loader);
+            // Mark this step done
+            document.getElementById(target.step).classList.remove("active");
+            document.getElementById(target.step).classList.add("done");
+            stageIndex++;
+            if (stageIndex >= stages.length) {
+              // Hold at 100% for 600ms para makita yung 100%
+              setTimeout(go, 600);
+            } else {
+              // Half-second pause between stages - ramdam na may process
+              setTimeout(() => {
+                const nextLoader = setInterval(() => {
+                  if (done) {
+                    clearInterval(nextLoader);
+                    return;
+                  }
+                  const t2 = stages[stageIndex];
+                  if (!t2) {
+                    clearInterval(nextLoader);
+                    go();
+                    return;
+                  }
+                  currentPct += 1;
+                  bar.style.width = currentPct + "%";
+                  pctText.textContent = currentPct + "%";
+                  stageText.textContent = t2.label;
+                  document
+                    .querySelectorAll(".loading-steps span")
+                    .forEach((el, idx) => {
+                      el.classList.remove("active", "done");
+                      if (idx < stageIndex) el.classList.add("done");
+                      if (idx === stageIndex) el.classList.add("active");
+                    });
+                  if (currentPct >= t2.to) {
+                    clearInterval(nextLoader);
+                    document.getElementById(t2.step).classList.remove("active");
+                    document.getElementById(t2.step).classList.add("done");
+                    stageIndex++;
+                    if (stageIndex >= stages.length) {
+                      setTimeout(go, 600);
+                    } else {
+                      // Recursive - continue to next stage with same slow pace
+                      // Re-trigger by calling the outer loader logic via timeout
+                      setTimeout(() => {
+                        // Use a simple loop for remaining stages
+                        const remaining = setInterval(() => {
+                          if (done) {
+                            clearInterval(remaining);
+                            return;
+                          }
+                          const t3 = stages[stageIndex];
+                          if (!t3) {
+                            clearInterval(remaining);
+                            go();
+                            return;
+                          }
+                          currentPct += 1;
+                          bar.style.width = currentPct + "%";
+                          pctText.textContent = currentPct + "%";
+                          stageText.textContent = t3.label;
+                          document
+                            .querySelectorAll(".loading-steps span")
+                            .forEach((el, idx) => {
+                              el.classList.remove("active", "done");
+                              if (idx < stageIndex) el.classList.add("done");
+                              if (idx === stageIndex)
+                                el.classList.add("active");
+                            });
+                          if (currentPct >= t3.to) {
+                            clearInterval(remaining);
+                            document
+                              .getElementById(t3.step)
+                              .classList.remove("active");
+                            document
+                              .getElementById(t3.step)
+                              .classList.add("done");
+                            stageIndex++;
+                            if (stageIndex >= stages.length)
+                              setTimeout(go, 600);
+                            else setTimeout(arguments.callee, 500);
+                          }
+                        }, 80);
+                      }, 500);
+                    }
+                  }
+                }, 80);
+              }, 500);
+            }
+          }
+        }, 80);
+      }, 2500);
+
+      document.getElementById("skipBtn").addEventListener("click", go);
     </script>
   </body>
 </html>

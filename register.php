@@ -67,8 +67,9 @@ function sendCodeMail(string $email, string $full_name, string $code): void
   $mail->send();
 }
 
-// RESEND
-if (isset($_POST['resend']) && $_POST['resend'] == '1') {
+// RESEND - FIXED: accept BOTH action=resend (from verify.html) and resend=1
+$isResend = (isset($_POST['resend']) && $_POST['resend'] == '1') || (isset($_POST['action']) && $_POST['action'] === 'resend');
+if ($isResend) {
   $email = strtolower(trim($_POST['email'] ?? ''));
   if (!$email) {
     echo json_encode(['success' => false, 'message' => 'Email is missing.']);
@@ -104,14 +105,17 @@ if (isset($_POST['resend']) && $_POST['resend'] == '1') {
 }
 
 // SIGNUP
-$full_name = trim($_POST['full_name'] ?? $_POST['name'] ?? '');
+$full_name = trim($_POST['full_name'] ?? $_POST['fullName'] ?? $_POST['name'] ?? '');
 $email = strtolower(trim($_POST['email'] ?? $_POST['gmail'] ?? ''));
 $password = $_POST['password'] ?? '';
-$confirm = $_POST['confirm_password'] ?? $_POST['confirm'] ?? $_POST['confirmPassword'] ?? '';
-$role = trim($_POST['role'] ?? 'User');
-$office = trim($_POST['office'] ?? $_POST['department'] ?? '');
+// FIXED: confirm is OPTIONAL on server. Frontend already checks match.
+// If signup.html does not send confirm_password, use password so it will not trigger "Please complete all required fields."
+$confirm = $_POST['confirm_password'] ?? $_POST['confirm'] ?? $_POST['confirmPassword'] ?? $password;
+$role = trim($_POST['role'] ?? 'Office Staff');
+// FIXED: accept office OR office_department OR department
+$office = trim($_POST['office'] ?? $_POST['office_department'] ?? $_POST['department'] ?? '');
 
-if (!$full_name || !$email || !$password || !$confirm || !$role || !$office) {
+if (!$full_name || !$email || !$password || !$role || !$office) {
   echo json_encode(['success' => false, 'message' => 'Please complete all required fields.']);
   exit;
 }
@@ -125,6 +129,12 @@ if ($password !== $confirm) {
 }
 if (strlen($password) < 6) {
   echo json_encode(['success' => false, 'message' => 'Password must be at least 6 characters.']);
+  exit;
+}
+// FIXED: Only these 3 can self-register. Administrator blocked.
+$allowedRoles = ['Office Staff', 'Non-Teaching Staff', 'Chairperson'];
+if (!in_array($role, $allowedRoles, true)) {
+  echo json_encode(['success' => false, 'message' => 'Only Office Staff, Non-Teaching Staff, and Chairperson can self-register.']);
   exit;
 }
 
@@ -152,7 +162,7 @@ try {
   sendCodeMail($email, $full_name, $code);
 } catch (Exception $e) {
   file_put_contents(__DIR__ . '/mail_error.log', date('Y-m-d H:i:s') . ' SIGNUP TO ' . $email . ' FAILED: ' . $e->getMessage() . "\n", FILE_APPEND);
-  echo json_encode(['success' => false, 'message' => 'Account created, but email failed to send to ' . $email . '. Error: ' . $e->getMessage(), 'email' => $email, 'debug_code' => $code]);
+  echo json_encode(['success' => false, 'message' => 'Account created, but email failed to send to ' . $email . '. Error: ' . $e->getMessage(), 'email' => $email]);
   exit;
 }
 

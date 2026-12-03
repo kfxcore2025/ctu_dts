@@ -1,0 +1,339 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>DocTraCode | CTU DTS</title>
+    <link
+      href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;600;700;800;900&family=JetBrains+Mono:wght@500;700&display=swap"
+      rel="stylesheet"
+    />
+    <style>
+      * {
+        margin: 0;
+        padding: 0;
+        box-sizing: border-box;
+      }
+      body {
+        background: #000;
+        font-family: "Poppins", sans-serif;
+        overflow: hidden;
+        height: 100vh;
+        color: #fff;
+      }
+
+      /* Cinematic letterbox bars */
+      .bar {
+        position: fixed;
+        left: 0;
+        width: 100%;
+        height: 0;
+        background: #000;
+        z-index: 50;
+        transition: height 0.8s ease;
+      }
+      .bar.top {
+        top: 0;
+      }
+      .bar.bottom {
+        bottom: 0;
+      }
+      body.play .bar {
+        height: 9vh;
+      }
+
+      /* Background - FIXED: walang SVG data URI, kaya walang CSS error */
+      .bg {
+        position: fixed;
+        inset: 0;
+        background: radial-gradient(
+          ellipse at center,
+          #3a0a0a 0%,
+          #140303 55%,
+          #000 100%
+        );
+        opacity: 0;
+        transition: opacity 1.2s ease;
+      }
+      body.play .bg {
+        opacity: 1;
+      }
+      .bg::after {
+        content: "";
+        position: absolute;
+        inset: 0;
+        background: url("../assets/img/campus.jpg") center/cover no-repeat;
+        opacity: 0.18;
+        filter: blur(2px) brightness(0.7);
+      }
+
+      /* Center stage */
+      .stage {
+        position: relative;
+        z-index: 10;
+        height: 100vh;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        text-align: center;
+        padding: 0 20px;
+      }
+      .logo {
+        width: 92px;
+        height: 92px;
+        border-radius: 50%;
+        object-fit: cover;
+        border: 3px solid #e8c84a;
+        box-shadow:
+          0 0 0 4px rgba(232, 200, 74, 0.15),
+          0 0 40px rgba(232, 200, 74, 0.35);
+        opacity: 0;
+        transform: scale(0.7);
+      }
+      body.play .logo {
+        animation: logoIn 1s ease 0.2s forwards;
+      }
+      @keyframes logoIn {
+        to {
+          opacity: 1;
+          transform: scale(1);
+        }
+      }
+
+      .eyebrow {
+        margin-top: 22px;
+        font-size: 11px;
+        letter-spacing: 5px;
+        color: #e8c84a;
+        font-weight: 700;
+        opacity: 0;
+      }
+      body.play .eyebrow {
+        animation: fadeUp 0.8s ease 0.8s forwards;
+      }
+      @keyframes fadeUp {
+        from {
+          opacity: 0;
+          transform: translateY(14px);
+        }
+        to {
+          opacity: 1;
+          transform: translateY(0);
+        }
+      }
+
+      .title {
+        margin-top: 8px;
+        font-size: clamp(42px, 8vw, 72px);
+        font-weight: 900;
+        line-height: 1;
+        letter-spacing: -1px;
+        opacity: 0;
+      }
+      .title span {
+        color: #e8c84a;
+      }
+      body.play .title {
+        animation: fadeUp 0.8s ease 1s forwards;
+      }
+
+      .subtitle {
+        margin-top: 10px;
+        font-size: 13px;
+        letter-spacing: 2px;
+        color: rgba(255, 255, 255, 0.75);
+        opacity: 0;
+      }
+      body.play .subtitle {
+        animation: fadeUp 0.8s ease 1.2s forwards;
+      }
+
+      /* DocTraCode typing box */
+      .code-box {
+        margin-top: 28px;
+        background: rgba(0, 0, 0, 0.55);
+        border: 1px solid rgba(232, 200, 74, 0.45);
+        border-radius: 12px;
+        padding: 14px 20px;
+        min-width: 300px;
+        opacity: 0;
+      }
+      body.play .code-box {
+        animation: fadeUp 0.8s ease 1.5s forwards;
+      }
+      .code-label {
+        font-size: 10px;
+        letter-spacing: 3px;
+        color: #e8c84a;
+        font-weight: 700;
+      }
+      .code-text {
+        margin-top: 4px;
+        font-family: "JetBrains Mono", monospace;
+        font-size: 22px;
+        font-weight: 700;
+        letter-spacing: 2px;
+        color: #fff;
+        min-height: 28px;
+      }
+      .code-text::after {
+        content: "|";
+        color: #e8c84a;
+        animation: blink 0.8s infinite;
+      }
+      @keyframes blink {
+        0%,
+        100% {
+          opacity: 1;
+        }
+        50% {
+          opacity: 0;
+        }
+      }
+
+      .welcome {
+        margin-top: 18px;
+        font-size: 15px;
+        color: rgba(255, 255, 255, 0.9);
+        opacity: 0;
+      }
+      .welcome b {
+        color: #fff;
+      }
+      body.play .welcome {
+        animation: fadeUp 0.8s ease 2.4s forwards;
+      }
+
+      /* Progress */
+      .progress-wrap {
+        margin-top: 26px;
+        width: min(360px, 80vw);
+        height: 4px;
+        background: rgba(255, 255, 255, 0.15);
+        border-radius: 99px;
+        overflow: hidden;
+        opacity: 0;
+      }
+      body.play .progress-wrap {
+        animation: fadeUp 0.5s ease 2.6s forwards;
+      }
+      .progress-bar {
+        height: 100%;
+        width: 0;
+        background: #e8c84a;
+        border-radius: 99px;
+        transition: width 0.2s linear;
+      }
+
+      .skip {
+        position: fixed;
+        bottom: calc(9vh + 18px);
+        right: 22px;
+        z-index: 60;
+        background: rgba(255, 255, 255, 0.12);
+        border: 1px solid rgba(255, 255, 255, 0.25);
+        color: #fff;
+        padding: 8px 14px;
+        border-radius: 99px;
+        font-size: 12px;
+        font-weight: 600;
+        cursor: pointer;
+        font-family: "Poppins", sans-serif;
+      }
+      .skip:hover {
+        background: rgba(255, 255, 255, 0.22);
+      }
+      .fade-out {
+        transition: opacity 0.6s ease;
+        opacity: 0 !important;
+      }
+    </style>
+  </head>
+  <body>
+    <div class="bg"></div>
+    <div class="bar top"></div>
+    <div class="bar bottom"></div>
+
+    <div class="stage" id="stage">
+      <img src="../assets/img/system-logo.jpg" class="logo" alt="CTU Logo" />
+      <div class="eyebrow">
+        CEBU TECHNOLOGICAL UNIVERSITY &bull; DAANBANTAYAN
+      </div>
+      <h1 class="title">Doc<span>Tra</span>Code</h1>
+      <div class="subtitle">
+        DOCUMENT TRACKING SYSTEM &bull; CENTRALIZED &amp; AUTOMATED
+      </div>
+
+      <div class="code-box">
+        <div class="code-label">TRACKING CODE</div>
+        <div class="code-text" id="codeText"></div>
+      </div>
+
+      <div class="welcome">Welcome back, <b id="welcomeName">User</b></div>
+
+      <div class="progress-wrap">
+        <div class="progress-bar" id="progressBar"></div>
+      </div>
+    </div>
+
+    <button class="skip" id="skipBtn" type="button">Skip &rarr;</button>
+
+    <script>
+      document.body.classList.add("play");
+
+      const params = new URLSearchParams(window.location.search);
+      const role = (
+        params.get("role") ||
+        localStorage.getItem("ctu_user_role") ||
+        "User"
+      ).toLowerCase();
+      const name =
+        params.get("name") || localStorage.getItem("ctu_user_name") || "User";
+      document.getElementById("welcomeName").textContent = name;
+
+      // DocTraCode typing - example code based on office
+      const office = localStorage.getItem("ctu_user_office") || "MIS";
+      const short =
+        office
+          .replace(/[^A-Za-z]/g, "")
+          .substring(0, 3)
+          .toUpperCase() || "MIS";
+      const fullCode = "DOC-" + short + "-0000001";
+      const codeEl = document.getElementById("codeText");
+      let i = 0;
+      const typeTimer = setInterval(() => {
+        codeEl.textContent = fullCode.slice(0, i + 1);
+        i++;
+        if (i >= fullCode.length) clearInterval(typeTimer);
+      }, 90);
+
+      // Progress + auto redirect
+      const bar = document.getElementById("progressBar");
+      const DURATION = 4200;
+      const start = Date.now();
+      let done = false;
+      function go() {
+        if (done) return;
+        done = true;
+        document.getElementById("stage").classList.add("fade-out");
+        setTimeout(() => {
+          if (role === "administrator" || role === "admin") {
+            window.location.href = "../Admin/dashboard_admin.html";
+          } else {
+            window.location.href = "../User/dashboard_user.html";
+          }
+        }, 600);
+      }
+      const progTimer = setInterval(() => {
+        const p = Math.min(100, ((Date.now() - start) / DURATION) * 100);
+        bar.style.width = p + "%";
+        if (p >= 100) {
+          clearInterval(progTimer);
+          go();
+        }
+      }, 50);
+      document.getElementById("skipBtn").addEventListener("click", go);
+    </script>
+  </body>
+</html>

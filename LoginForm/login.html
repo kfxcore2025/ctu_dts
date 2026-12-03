@@ -338,6 +338,7 @@
         }
         if (role) localStorage.setItem("ctu_user_role", role);
         if (name) localStorage.setItem("ctu_user_name", name);
+        return { email: email, office: office, role: role, name: name };
       }
 
       // Huwag palitan yung folder name. Ang totoong folder ay "Admin" at "User".
@@ -373,7 +374,7 @@
           }
 
           // Save session BEFORE redirect - kailangan to ng Routing
-          saveLoginSession(data, typedEmail);
+          const saved = saveLoginSession(data, typedEmail);
 
           showToast("Login successful. Redirecting...", "success");
 
@@ -383,27 +384,16 @@
             (data.user && data.user.role) ||
             data.role ||
             (data.data && data.data.role) ||
+            saved.role ||
             "";
+          const displayName = saved.name || typedEmail;
 
           setTimeout(() => {
-            // Administrator -> Administrator dashboard
-            // Folder name ay "Admin" pa rin, pero role ay "Administrator"
-            if (role === "Administrator") {
-              window.location.href = "../Admin/dashboard_admin.html";
-              return;
-            }
-            // Regular user -> User dashboard (mamaya na natin gagawin)
-            if (role === "User") {
-              window.location.href = "../User/dashboard_user.html";
-              return;
-            }
-            // Fallback: kung walang role na bumalik, gamitin yung redirect ni login.php
-            if (data.redirect) {
-              window.location.href = normalizeRedirect(data.redirect);
-              return;
-            }
-            // Last fallback
-            window.location.href = "../Admin/dashboard_admin.html";
+            // CINEMATIC - lahat ng role dadaan sa DocTraCode cinematic
+            // Cinematic na mismo magde-decide kung Admin o User dashboard
+            window.location.href =
+              "cinematic.html?role=" + encodeURIComponent(role) +
+              "&name=" + encodeURIComponent(displayName);
           }, 600);
         } catch (err) {
           showToast(

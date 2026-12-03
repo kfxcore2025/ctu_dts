@@ -1,0 +1,301 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>CTU DTS | Submit Document</title>
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700;800;900&display=swap" rel="stylesheet" />
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" />
+<link rel="stylesheet" href="../assets/css/administrator.css" />
+</head>
+<body>
+<aside class="sidebar">
+  <div class="sidebar-logo"><img src="../assets/img/system-logo.jpg" alt="CTU Logo" /><h2>CTU</h2><p>Document<br />Tracking System</p><span>MIS Office — Administrator</span></div>
+  <nav class="sidebar-nav">
+    <a href="dashboard_admin.html"><i class="bi bi-ui-checks-grid"></i> Dashboard</a>
+    <a href="receive.html"><i class="bi bi-check-circle"></i> Receive</a>
+    <a href="add_document.html" class="active"><i class="bi bi-file-earmark-plus-fill"></i> Submit Document</a>
+    <a href="routing.html"><i class="bi bi-sign-turn-left"></i> Routing</a>
+    <a href="history.html"><i class="bi bi-clock-history"></i> History</a>
+    <a href="reports.html"><i class="bi bi-bar-chart-fill"></i> Reports</a>
+    <a href="users.html"><i class="bi bi-people-fill"></i> Users</a>
+    <a href="offices.html"><i class="bi bi-bank"></i> Offices / Departments</a>
+  </nav>
+  <div class="sidebar-campus"><img src="../assets/img/campus.jpg" alt="CTU Campus" /></div>
+</aside>
+
+<div class="main">
+  <header class="topbar">
+    <div class="topbar-left"><img src="../assets/img/logo.png" alt="CTU Logo" /><b>Cebu Technological University — Daanbantayan Campus</b></div>
+    <div class="topbar-right">
+      <div class="bell" id="notifBell"><i class="bi bi-bell"></i><span id="notifCount" class="hidden-badge">0</span>
+        <div class="notif-dropdown" id="notifDropdown"><div class="notif-dropdown-head"><b><i class="bi bi-bell-fill"></i> Notifications</b><button type="button" class="notif-sound-btn" id="notifSoundBtn"><i class="bi bi-volume-mute-fill"></i> Sound Off</button></div><div id="notifList"><div class="notif-item empty">Loading notifications...</div></div><a class="notif-dropdown-foot" href="receive.html">View All Notifications</a></div>
+      </div>
+      <div class="profile" onclick="toggleProfile(event)"><img src="../assets/img/system-logo.jpg" id="topbarAvatarImg" alt="Admin" /><div class="profile-text"><b id="topbarName">MIS Administrator</b><span>MIS Office • Administrator</span></div><i class="bi bi-chevron-down"></i><div class="profile-dropdown" id="profileDropdown"><a href="profile.html"><i class="bi bi-person-circle"></i> My Profile</a><a href="settings.html"><i class="bi bi-gear-wide-connected"></i> Settings</a><a href="change_password.html"><i class="bi bi-key-fill"></i> Change Password</a><a href="../logout.php" class="logout-link"><i class="bi bi-box-arrow-right"></i> Logout</a></div></div>
+    </div>
+  </header>
+
+  <div class="submit-hero">
+    <div class="submit-hero-text">
+      <span class="submit-hero-tag"><i class="bi bi-file-earmark-plus-fill"></i> NEW DOCUMENT</span>
+      <h2>Submit Document</h2>
+      <p>Send a document to another office and generate its routing slip with QR code.</p>
+      <div class="submit-steps">
+        <div class="submit-step active"><span>1</span> Details</div>
+        <div class="submit-step-line"></div>
+        <div class="submit-step"><span>2</span> Preview</div>
+        <div class="submit-step-line"></div>
+        <div class="submit-step"><span>3</span> Submit</div>
+      </div>
+    </div>
+    <div class="submit-hero-icon"><i class="bi bi-file-earmark-text-fill"></i></div>
+  </div>
+
+  <div class="submit-layout-v2">
+    <div class="submit-form-card">
+      <div class="submit-form-head">
+        <div><b><i class="bi bi-pencil-square"></i> Document Details</b><span>Complete all required fields</span></div>
+        <span class="submit-form-badge">MIS Office</span>
+      </div>
+      <form id="docForm" onsubmit="return false;">
+        <div class="form-group-v2">
+          <label><i class="bi bi-file-earmark-text"></i> Document Name <em>*</em></label>
+          <input type="text" id="document_name" placeholder="e.g. Request for Budget Approval" required />
+          <div class="char-count"><span id="nameCount">0</span> / 100 characters</div>
+        </div>
+        <div class="form-row-v2">
+          <div class="form-group-v2">
+            <label><i class="bi bi-bank"></i> To Office <em>*</em></label>
+            <select id="to_office" required><option value="">Select Office</option></select>
+          </div>
+          <div class="form-group-v2">
+            <label><i class="bi bi-person-fill"></i> Assigned To <em>*</em></label>
+            <input type="text" id="assigned_to" placeholder="Person who delivered the document" required />
+          </div>
+        </div>
+        <div class="form-row-v2">
+          <div class="form-group-v2">
+            <label><i class="bi bi-flag-fill"></i> Reason <em>*</em></label>
+            <div class="reason-pills">
+              <button type="button" class="reason-pill" data-reason="For Approval" onclick="pickReason(this)">For Approval</button>
+              <button type="button" class="reason-pill" data-reason="For Signature" onclick="pickReason(this)">For Signature</button>
+              <button type="button" class="reason-pill" data-reason="Other" onclick="pickReason(this)">Other</button>
+            </div>
+            <select id="reason" class="hidden-select" required><option value="">Select Reason</option><option value="For Approval">For Approval</option><option value="For Signature">For Signature</option><option value="Other">Other</option></select>
+            <div class="hidden" id="otherWrap"><input type="text" id="other_reason" placeholder="Please specify other reason" /></div>
+          </div>
+          <div class="form-group-v2">
+            <label><i class="bi bi-calendar-event"></i> Due Date <span class="auto-tag">Auto: +3 Days</span></label>
+            <input type="date" id="due_date" />
+            <div class="due-hint" id="dueHint"></div>
+          </div>
+        </div>
+        <div class="form-group-v2">
+          <label><i class="bi bi-card-text"></i> Description</label>
+          <textarea id="description" rows="3" placeholder="What is this document about?"></textarea>
+        </div>
+        <div class="form-group-v2">
+          <label><i class="bi bi-chat-left-text"></i> Routing Note</label>
+          <textarea id="routing_note" rows="2" placeholder="Any note for the receiving office..."></textarea>
+        </div>
+        <div class="submit-actions-v2">
+          <button type="button" class="btn-clear" onclick="clearForm()">Clear Form</button>
+          <button type="button" class="btn-submit-big" id="submitBtn" onclick="submitDoc()">Submit Document <i class="bi bi-arrow-right"></i></button>
+        </div>
+        <div id="draftMsg" class="draft-msg hidden"><i class="bi bi-check-circle-fill"></i> <span id="draftMsgText">Draft auto-saved.</span></div>
+      </form>
+
+      <div class="recent-submit">
+        <div class="recent-submit-head"><b><i class="bi bi-clock-history"></i> My Recent Submissions</b><a href="routing.html">View All →</a></div>
+        <div id="recentList"><div class="empty">Loading...</div></div>
+      </div>
+    </div>
+
+    <div class="slip-paper-wrap">
+      <div class="slip-paper-head"><b><i class="bi bi-eye-fill"></i> Live Preview</b><span class="live-dot"></span></div>
+      <div class="slip-paper">
+        <div class="slip-paper-top">
+          <div class="slip-paper-logo"><img src="../assets/img/system-logo.jpg" alt="CTU" /></div>
+          <div class="slip-paper-brand"><b>CEBU TECHNOLOGICAL UNIVERSITY</b><span>Daanbantayan Campus</span><em>Document Tracking System — Routing Slip</em></div>
+          <div class="slip-paper-qr"><div class="slip-paper-qr-box"><i class="bi bi-qr-code"></i></div><b id="pv_code">DOC-MIS-XXXXXXX</b></div>
+        </div>
+        <div class="slip-paper-divider"></div>
+        <div class="slip-paper-title" id="pv_name">Document Name</div>
+        <div class="slip-paper-grid">
+          <div><span>FROM OFFICE</span><b>MIS Office</b></div>
+          <div><span>TO OFFICE</span><b id="pv_to">—</b></div>
+          <div><span>ASSIGNED TO</span><b id="pv_assigned">—</b></div>
+          <div><span>REASON</span><b id="pv_reason" class="reason-text">—</b></div>
+          <div><span>TRACKING CODE</span><b id="pv_code2" class="code-text">DOC-MIS-XXXXXXX</b></div>
+          <div><span>STATUS</span><b class="status-pending">Pending</b></div>
+          <div><span>DUE DATE</span><b id="pv_due">—</b></div>
+          <div><span>EXPIRES IN</span><b id="pv_expires">—</b></div>
+        </div>
+        <div class="slip-paper-desc"><span>DESCRIPTION</span><p id="pv_desc">—</p></div>
+        <div class="slip-paper-desc"><span>ROUTING NOTE</span><p id="pv_note">—</p></div>
+        <div class="slip-paper-footer"><span>Scan QR to track this document</span><b>CTU-DTS</b></div>
+      </div>
+      <div class="slip-paper-note"><i class="bi bi-info-circle"></i> This is how your routing slip will look when printed.</div>
+    </div>
+  </div>
+
+  <footer><span>© 2026 Cebu Technological University — Daanbantayan Campus. All rights reserved.</span><b>CTU Document Tracking System</b></footer>
+</div>
+
+<div class="modal hidden" id="slipModal"><div class="modal-box slip-box-wide"><div class="slip-head"><b><i class="bi bi-receipt"></i> Routing Slip</b><button type="button" class="modal-close" onclick="closeSlip()">×</button></div><div id="slipContent"></div><div class="slip-actions"><button type="button" class="btn-primary" onclick="window.print()"><i class="bi bi-printer"></i> Print Slip</button><button type="button" class="btn-ghost" onclick="closeSlip()">Cancel</button></div></div></div>
+<div id="toast" class="toast"></div>
+
+<script>
+if (localStorage.getItem("ctu_theme") === "dark") document.body.classList.add("dark-mode");
+var savedName = localStorage.getItem("ctu_admin_name") || "MIS Administrator";
+var savedAvatar = localStorage.getItem("ctu_admin_avatar");
+document.getElementById("topbarName").textContent = savedName;
+if (savedAvatar) document.getElementById("topbarAvatarImg").src = savedAvatar;
+function toggleProfile(e){ e.stopPropagation(); document.getElementById("profileDropdown").classList.toggle("show"); }
+document.addEventListener("click", function(){ var d=document.getElementById("profileDropdown"); if(d) d.classList.remove("show"); var n=document.getElementById("notifDropdown"); if(n) n.classList.remove("show"); });
+function showToast(m,isErr){ var t=document.getElementById("toast"); t.textContent=m; t.className="toast show "+(isErr?"error":"success"); setTimeout(function(){ t.className="toast"; },4000); }
+function esc(s){ var d=document.createElement("div"); d.textContent=s||""; return d.innerHTML; }
+function fmtDate(raw){ if(!raw) return "—"; var d=new Date(String(raw).replace(" ","T")); if(isNaN(d)) return String(raw); return d.toLocaleString("en",{month:"short",day:"numeric",year:"numeric"}); }
+
+var OFFICES = ["Accounting","Admin Office","Assistant Campus Director / Dean of Instruction","Back Office","BSFI Department","BSHM Department","BSIT Department","BSTM Department","Campus Director Office","Cashier Office","Clinic","Cultural Department","Extension Office","Guidance Office","HRMO","IAI / SIAP","ICPA","Library","Maintenance / Carpentry","MIS Office","NSTP","PACD / Guardhouse","Production Department","Research and Development","Smart Room","SSG","Students Affairs Services","Supply Office","University Registrar"];
+var toSel = document.getElementById("to_office");
+OFFICES.forEach(function(o){ var op=document.createElement("option"); op.value=o; op.textContent=o; toSel.appendChild(op); });
+
+function pickReason(btn){
+  document.querySelectorAll(".reason-pill").forEach(function(b){ b.classList.remove("active"); });
+  btn.classList.add("active");
+  var v = btn.getAttribute("data-reason");
+  document.getElementById("reason").value = v;
+  document.getElementById("otherWrap").classList.toggle("hidden", v!=="Other");
+  updateLivePreview();
+}
+function getReason(){ var r=document.getElementById("reason").value; if(r==="Other"){ var o=document.getElementById("other_reason").value.trim(); return o ? "Other - "+o : "Other"; } return r; }
+
+// DUE DATE - AUTO +3 DAYS, SYSTEM ANG MAGLALAGAY
+function setAutoDueDate(){
+  var due = document.getElementById("due_date");
+  if (due.value) return;
+  var d = new Date(); d.setDate(d.getDate() + 3);
+  var iso = d.getFullYear() + "-" + String(d.getMonth()+1).padStart(2,"0") + "-" + String(d.getDate()).padStart(2,"0");
+  due.value = iso;
+  updateDueHint();
+}
+function updateDueHint(){
+  var v = document.getElementById("due_date").value;
+  if(!v) return;
+  var due = new Date(v + "T00:00:00"); var today = new Date(); today.setHours(0,0,0,0);
+  var diff = Math.round((due - today) / (1000*60*60*24));
+  var hint = document.getElementById("dueHint");
+  if(diff < 0) hint.textContent = "Overdue by " + Math.abs(diff) + " day(s)";
+  else if(diff === 0) hint.textContent = "Due today";
+  else hint.textContent = "Expires in " + diff + " day(s)";
+  hint.className = "due-hint " + (diff <= 1 ? "due-urgent" : "");
+  var pvExp = document.getElementById("pv_expires");
+  if(pvExp) pvExp.textContent = diff < 0 ? "Overdue" : diff === 0 ? "Due Today" : diff + " day(s) left";
+}
+function updateLivePreview(){
+  document.getElementById("pv_name").textContent = document.getElementById("document_name").value.trim() || "Document Name";
+  document.getElementById("pv_to").textContent = document.getElementById("to_office").value || "—";
+  document.getElementById("pv_assigned").textContent = document.getElementById("assigned_to").value.trim() || "—";
+  document.getElementById("pv_reason").textContent = getReason() || "—";
+  document.getElementById("pv_desc").textContent = document.getElementById("description").value.trim() || "—";
+  document.getElementById("pv_note").textContent = document.getElementById("routing_note").value.trim() || "—";
+  var due = document.getElementById("due_date").value;
+  document.getElementById("pv_due").textContent = due ? fmtDate(due) : "—";
+  document.getElementById("nameCount").textContent = document.getElementById("document_name").value.length;
+  updateDueHint();
+}
+["document_name","assigned_to","other_reason","description","routing_note","due_date"].forEach(function(id){ document.getElementById(id).addEventListener("input", updateLivePreview); });
+["to_office","reason"].forEach(function(id){ document.getElementById(id).addEventListener("change", updateLivePreview); });
+
+// AUTO DRAFT - AUTOMATIC PAG NAPABAYAAN NG 1 MINUTE
+var lastActivity = Date.now();
+var draftTimer = null;
+function markActivity(){ lastActivity = Date.now(); }
+["document_name","assigned_to","other_reason","description","routing_note","due_date","to_office","reason"].forEach(function(id){
+  var el = document.getElementById(id);
+  if(el){ el.addEventListener("input", markActivity); el.addEventListener("change", markActivity); }
+});
+function autoSaveDraft(){
+  var hasData = document.getElementById("document_name").value.trim() !== "" || document.getElementById("assigned_to").value.trim() !== "" || document.getElementById("description").value.trim() !== "";
+  if(!hasData) return;
+  var idle = Date.now() - lastActivity;
+  if(idle >= 60000){
+    saveDraft(true);
+    lastActivity = Date.now();
+  }
+}
+setInterval(autoSaveDraft, 10000);
+function saveDraft(isAuto){
+  var draft = { document_name:document.getElementById("document_name").value, to_office:document.getElementById("to_office").value, assigned_to:document.getElementById("assigned_to").value, reason:document.getElementById("reason").value, other_reason:document.getElementById("other_reason").value, description:document.getElementById("description").value, routing_note:document.getElementById("routing_note").value, due_date:document.getElementById("due_date").value, saved_at: new Date().toISOString() };
+  localStorage.setItem("ctu_draft_doc", JSON.stringify(draft));
+  var msg = document.getElementById("draftMsg");
+  document.getElementById("draftMsgText").textContent = isAuto ? "Draft auto-saved after 1 minute of inactivity." : "Draft saved.";
+  msg.classList.remove("hidden");
+  if(!isAuto) showToast("Draft saved.");
+  setTimeout(function(){ msg.classList.add("hidden"); }, 3000);
+}
+function loadDraft(){
+  var raw = localStorage.getItem("ctu_draft_doc"); if(!raw) { setAutoDueDate(); updateLivePreview(); return; }
+  try{ var d = JSON.parse(raw); }catch(e){ setAutoDueDate(); updateLivePreview(); return; }
+  document.getElementById("document_name").value = d.document_name||"";
+  document.getElementById("to_office").value = d.to_office||"";
+  document.getElementById("assigned_to").value = d.assigned_to||"";
+  document.getElementById("reason").value = d.reason||"";
+  if(d.reason){ document.querySelectorAll(".reason-pill").forEach(function(b){ if(b.getAttribute("data-reason")===d.reason) b.classList.add("active"); }); }
+  if(d.reason==="Other"){ document.getElementById("otherWrap").classList.remove("hidden"); document.getElementById("other_reason").value = d.other_reason||""; }
+  document.getElementById("description").value = d.description||"";
+  document.getElementById("routing_note").value = d.routing_note||"";
+  document.getElementById("due_date").value = d.due_date||"";
+  if(!document.getElementById("due_date").value) setAutoDueDate();
+  updateLivePreview();
+}
+loadDraft();
+function clearForm(){ document.getElementById("docForm").reset(); document.querySelectorAll(".reason-pill").forEach(function(b){ b.classList.remove("active"); }); document.getElementById("otherWrap").classList.add("hidden"); localStorage.removeItem("ctu_draft_doc"); setAutoDueDate(); updateLivePreview(); }
+updateLivePreview();
+
+async function loadRecent(){
+  try{
+    var res = await fetch("../get_documents.php"); var data = await res.json();
+    var list = Array.isArray(data) ? data : (data.data || data.documents || []);
+    list = list.filter(function(d){ return (d.from_office||"")==="MIS Office"; }).slice(0,3);
+    var box = document.getElementById("recentList");
+    if(!list.length) box.innerHTML='<div class="empty">No submissions yet.</div>';
+    else box.innerHTML = list.map(function(d){ return '<div class="recent-item" onclick="window.location.href=\'routing.html\'"><div><b>'+esc(d.tracking_code)+'</b><span>'+esc(d.document_name||"—")+'</span></div><span class="pill">'+esc(d.status||"Pending")+'</span><i class="bi bi-chevron-right"></i></div>'; }).join("");
+  }catch(e){ document.getElementById("recentList").innerHTML='<div class="empty">No submissions yet.</div>'; }
+}
+loadRecent();
+
+async function submitDoc(){
+  var name=document.getElementById("document_name").value.trim();
+  var to=document.getElementById("to_office").value;
+  var assigned=document.getElementById("assigned_to").value.trim();
+  var reason=document.getElementById("reason").value;
+  if(!name||!to||!assigned||!reason){ showToast("Please complete all required fields.", true); return; }
+  if(reason==="Other" && !document.getElementById("other_reason").value.trim()){ showToast("Please specify other reason.", true); return; }
+  var btn=document.getElementById("submitBtn"); btn.disabled=true; btn.textContent="Submitting...";
+  try{
+    var payload = { document_name:name, to_office:to, assigned_to:assigned, reason:getReason(), description:document.getElementById("description").value, routing_note:document.getElementById("routing_note").value, due_date:document.getElementById("due_date").value };
+    var res=await fetch("../save_document.php",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(payload)});
+    var text=await res.text(); var data=null; try{ data=JSON.parse(text); }catch(e){ showToast("Server error: "+text.substring(0,150), true); btn.disabled=false; btn.innerHTML='Submit Document <i class="bi bi-arrow-right"></i>'; return; }
+    if(data.success){
+      var code=data.tracking_code||data.code||"";
+      showToast("Document submitted. Tracking Code: "+code);
+      document.getElementById("pv_code").textContent=code; document.getElementById("pv_code2").textContent=code;
+      openSlip({tracking_code:code,document_name:name,to_office:to,reason:getReason(),description:document.getElementById("description").value,assigned_to:assigned,due_date:document.getElementById("due_date").value});
+      localStorage.removeItem("ctu_draft_doc");
+      document.getElementById("docForm").reset(); document.querySelectorAll(".reason-pill").forEach(function(b){ b.classList.remove("active"); }); document.getElementById("otherWrap").classList.add("hidden"); setAutoDueDate(); updateLivePreview(); loadRecent();
+    } else showToast(data.message||"Failed to submit.", true);
+  }catch(e){ showToast("Cannot connect to server. Check XAMPP Apache/MySQL.", true); }
+  btn.disabled=false; btn.innerHTML='Submit Document <i class="bi bi-arrow-right"></i>';
+}
+function openSlip(d){
+  var qrUrl = window.location.origin + "/ctu-dts/track.php?code=" + encodeURIComponent(d.tracking_code);
+  document.getElementById("slipContent").innerHTML='<div class="slip-top"><div><b class="slip-brand">Cebu Technological University</b><div class="slip-brand-sub">Daanbantayan Campus</div><div class="slip-brand-addr">Document Tracking System — Routing Slip</div></div><div class="slip-qr"><img src="https://api.qrserver.com/v1/create-qr-code/?size=120x120&data='+encodeURIComponent(qrUrl)+'" alt="QR" /><div class="slip-qr-code">'+esc(d.tracking_code)+'</div></div></div><div class="slip-box"><div class="slip-box-label">DOCUMENT</div><div class="slip-box-title">'+esc(d.document_name)+'</div><div class="slip-grid"><div><span>Tracking Code</span><br>'+esc(d.tracking_code)+'</div><div><span>To Office</span><br>'+esc(d.to_office)+'</div><div><span>Assigned To</span><br>'+esc(d.assigned_to||"—")+'</div><div><span>Reason</span><br>'+esc(d.reason)+'</div><div><span>Due Date</span><br>'+esc(d.due_date?fmtDate(d.due_date):"—")+'</div><div><span>Status</span><br>Pending</div></div><div class="slip-reason"><span>Description</span><br>'+esc(d.description||"—")+'</div></div>';
+  document.getElementById("slipModal").classList.remove("hidden");
+}
+function closeSlip(){ document.getElementById("slipModal").classList.add("hidden"); }
+</script>
+<script src="../assets/js/notifications.js"></script>
+</body>
+</html>

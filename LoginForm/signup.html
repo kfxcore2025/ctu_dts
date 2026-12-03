@@ -1,0 +1,226 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>CTU DTS | Sign Up</title>
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" />
+<link rel="stylesheet" href="../assets/css/login.css" />
+<style>
+  .toast { position: fixed; left: 50%; bottom: 24px; transform: translateX(-50%) translateY(20px); background: #1A1A1A; color: #fff; padding: 12px 18px; border-radius: 10px; font-size: 13.5px; opacity: 0; pointer-events: none; transition: .3s; z-index: 999; max-width: 90%; text-align: center; }
+  .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+  .toast.error { background: #C0392B; }
+  .terms-check { display: flex; align-items: flex-start; gap: 8px; font-size: 12.5px; color: #555; line-height: 1.5; margin: 12px 0 6px; cursor: pointer; }
+  .terms-check input { margin-top: 3px; accent-color: #8b1111; width: 15px; height: 15px; flex-shrink: 0; cursor: pointer; }
+  .terms-check a { color: #8b1111; font-weight: 600; text-decoration: none; }
+  .terms-check a:hover { text-decoration: underline; }
+  select.input-select { width: 100%; border: none; outline: none; background: transparent; padding: 12px 0; font-size: 13.5px; color: #222; cursor: pointer; }
+</style>
+</head>
+<body>
+
+<div class="corner corner-tl"></div>
+<div class="corner corner-br"></div>
+
+<div class="tagline">Track. Manage. Move Forward.</div>
+
+<div class="card">
+  <div class="card-top"></div>
+  <div class="card-top-gold"></div>
+
+  <div class="brand">
+    <div class="logos">
+      <img src="../assets/img/logo.png" alt="CTU Logo" class="ctu-logo" />
+      <img src="../assets/img/system-logo.jpg" alt="System Logo" class="system-logo" />
+    </div>
+    <div class="brand-text">
+      <h1>CTU</h1>
+      <p>Document<br />Tracking System</p>
+    </div>
+  </div>
+
+  <div class="divider"><span>CEBU TECHNOLOGICAL UNIVERSITY</span></div>
+
+  <h2>Create Your Account</h2>
+  <p class="sub">Centralized and Automated Platform<br />Register to start tracking documents.</p>
+
+  <form id="signupForm">
+    <label for="fullName">Full Name</label>
+    <div class="input">
+      <span class="icon"><i class="bi bi-person-fill"></i></span>
+      <input type="text" id="fullName" name="full_name" placeholder="Enter your full name" autocomplete="name" required />
+    </div>
+
+    <label for="email">Gmail Address</label>
+    <div class="input">
+      <span class="icon"><i class="bi bi-envelope-fill"></i></span>
+      <input type="email" id="email" name="email" placeholder="Enter your Gmail address" autocomplete="email" required />
+    </div>
+
+    <label for="password">Password</label>
+    <div class="input">
+      <span class="icon"><i class="bi bi-lock-fill"></i></span>
+      <input type="password" id="password" name="password" placeholder="Create a password" autocomplete="new-password" required />
+      <span class="eye" id="togglePassword"><i class="bi bi-eye-fill"></i></span>
+    </div>
+
+    <label for="confirmPassword">Confirm Password</label>
+    <div class="input">
+      <span class="icon"><i class="bi bi-lock-fill"></i></span>
+      <input type="password" id="confirmPassword" name="confirm_password" placeholder="Confirm your password" autocomplete="new-password" required />
+      <span class="eye" id="toggleConfirm"><i class="bi bi-eye-fill"></i></span>
+    </div>
+
+    <label for="role">Select Your Role</label>
+    <div class="input">
+      <span class="icon"><i class="bi bi-person-badge-fill"></i></span>
+      <select id="role" name="role" class="input-select" required>
+        <option value="" disabled selected>Select Your Role</option>
+        <option value="User">User</option>
+        <option value="Administrator">Administrator</option>
+      </select>
+    </div>
+
+    <label for="office">Office / Department</label>
+    <div class="input">
+      <span class="icon"><i class="bi bi-building-fill"></i></span>
+      <select id="office" name="office" class="input-select" required>
+        <option value="" disabled selected>Select Your Office / Department</option>
+        <option value="Accounting">Accounting</option>
+        <option value="Admin Office">Admin Office</option>
+        <option value="Assistant Campus Director / Dean of Instruction">Assistant Campus Director / Dean of Instruction</option>
+        <option value="BSIT Department">BSIT Department</option>
+        <option value="BSHM Department">BSHM Department</option>
+        <option value="BSED Department">BSED Department</option>
+        <option value="BEED Department">BEED Department</option>
+        <option value="BSIE Department">BSIE Department</option>
+        <option value="BSF Department">BSF Department</option>
+        <option value="Cashier">Cashier</option>
+        <option value="Campus Director Office">Campus Director Office</option>
+        <option value="Clinic">Clinic</option>
+        <option value="Extension Office">Extension Office</option>
+        <option value="Guidance Office">Guidance Office</option>
+        <option value="HRMO">HRMO</option>
+        <option value="Library">Library</option>
+        <option value="MIS Office">MIS Office</option>
+        <option value="NSTP Office">NSTP Office</option>
+        <option value="Production Office">Production Office</option>
+        <option value="Quality Assurance">Quality Assurance</option>
+        <option value="Records Office">Records Office</option>
+        <option value="Registrar Office">Registrar Office</option>
+        <option value="Research Office">Research Office</option>
+        <option value="SAO Office">SAO Office</option>
+        <option value="Scholarship Office">Scholarship Office</option>
+        <option value="Sports Office">Sports Office</option>
+        <option value="Supply Office">Supply Office</option>
+        <option value="Student Affairs">Student Affairs</option>
+      </select>
+    </div>
+
+    <label class="terms-check">
+      <input type="checkbox" id="agreeTerms" required />
+      <span>I agree to the <a href="terms.html">Terms &amp; Conditions</a> and <a href="privacy.html">Privacy Policy</a></span>
+    </label>
+
+    <button type="submit" class="btn" id="signupBtn"><i class="bi bi-person-plus-fill"></i> Sign Up</button>
+
+    <p class="or">or</p>
+
+    <p class="signup-link">Already have an account? <a href="login.html">Login</a></p>
+
+    <div class="footer">
+      <a href="terms.html">Terms &amp; Conditions</a> &bull; <a href="privacy.html">Privacy Policy</a><br />
+      &copy; 2026 Cebu Technological University — Daanbantayan Campus<br />
+      Document Tracking System &bull; Web-Based
+    </div>
+  </form>
+
+  <div class="footer-bottom-gold"></div>
+  <div class="footer-bottom"></div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+function showToast(msg, isError = false) {
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.className = 'toast show' + (isError ? ' error' : '');
+  setTimeout(() => { t.className = 'toast'; }, 3500);
+}
+function setupToggle(btnId, inputId) {
+  document.getElementById(btnId).addEventListener('click', () => {
+    const inp = document.getElementById(inputId);
+    const icon = document.querySelector('#' + btnId + ' i');
+    if (inp.type === 'password') { inp.type = 'text'; icon.className = 'bi bi-eye-slash-fill'; }
+    else { inp.type = 'password'; icon.className = 'bi bi-eye-fill'; }
+  });
+}
+setupToggle('togglePassword', 'password');
+setupToggle('toggleConfirm', 'confirmPassword');
+
+document.getElementById('signupForm').addEventListener('submit', async (e) => {
+  e.preventDefault();
+  const fullName = document.getElementById('fullName').value.trim();
+  const email = document.getElementById('email').value.trim().toLowerCase();
+  const password = document.getElementById('password').value;
+  const confirmPassword = document.getElementById('confirmPassword').value;
+  const role = document.getElementById('role').value;
+  const office = document.getElementById('office').value;
+  const btn = document.getElementById('signupBtn');
+
+  if (!fullName || !email || !password || !confirmPassword || !role || !office) {
+    showToast('Please fill in all fields.', true);
+    return;
+  }
+  if (!email.endsWith('@gmail.com')) {
+    showToast('Please use a Gmail address.', true);
+    return;
+  }
+  if (password.length < 6) {
+    showToast('Password must be at least 6 characters.', true);
+    return;
+  }
+  if (password !== confirmPassword) {
+    showToast('Passwords do not match.', true);
+    return;
+  }
+  if (!document.getElementById('agreeTerms').checked) {
+    showToast('Please agree to the Terms & Conditions and Privacy Policy.', true);
+    return;
+  }
+
+  btn.disabled = true;
+  btn.textContent = 'Creating Account...';
+
+  const formData = new FormData();
+  formData.append('full_name', fullName);
+  formData.append('email', email);
+  formData.append('password', password);
+  formData.append('role', role);
+  formData.append('office', office);
+
+  try {
+    const res = await fetch('/ctu-dts/register.php', { method: 'POST', body: formData });
+    const data = await res.json();
+    if (data.success) {
+      showToast(data.message);
+      localStorage.setItem('verify_email', email);
+      setTimeout(() => {
+        window.location.href = '/ctu-dts/verify.html?email=' + encodeURIComponent(email);
+      }, 1000);
+    } else {
+      showToast(data.message, true);
+      btn.disabled = false;
+      btn.innerHTML = '<i class="bi bi-person-plus-fill"></i> Sign Up';
+    }
+  } catch (err) {
+    showToast('Connection failed. Please check XAMPP Apache and MySQL.', true);
+    btn.disabled = false;
+    btn.innerHTML = '<i class="bi bi-person-plus-fill"></i> Sign Up';
+  }
+});
+</script>
+</body>
+</html>

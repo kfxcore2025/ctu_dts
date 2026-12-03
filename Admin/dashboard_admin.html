@@ -1,0 +1,616 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>CTU DTS | Dashboard</title>
+    <link
+      href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700;800&display=swap"
+      rel="stylesheet"
+    />
+    <link
+      rel="stylesheet"
+      href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css"
+    />
+    <link rel="stylesheet" href="../assets/css/administrator.css" />
+  </head>
+  <body>
+    <aside class="sidebar">
+      <div class="sidebar-logo">
+        <img src="../assets/img/system-logo.jpg" alt="CTU Logo" />
+        <h2>CTU</h2>
+        <p>Document<br />Tracking System</p>
+        <span>MIS Office — Administrator</span>
+      </div>
+      <nav class="sidebar-nav">
+        <a href="dashboard_admin.html" class="active"
+          ><i class="bi bi-ui-checks-grid"></i> Dashboard</a
+        >
+        <a href="receive.html"
+          ><i class="bi bi-check-circle"></i> Receive
+          <span class="badge hidden-badge" id="receiveBadge">0</span></a
+        >
+        <a href="add_document.html"
+          ><i class="bi bi-file-earmark-plus-fill"></i> Submit Document</a
+        >
+        <a href="routing.html"><i class="bi bi-sign-turn-left"></i> Routing</a>
+        <a href="history.html"><i class="bi bi-clock-history"></i> History</a>
+        <a href="reports.html"><i class="bi bi-bar-chart-fill"></i> Reports</a>
+        <a href="users.html"><i class="bi bi-people-fill"></i> Users</a>
+        <a href="offices.html"
+          ><i class="bi bi-bank"></i> Offices / Departments</a
+        >
+      </nav>
+      <div class="sidebar-campus">
+        <img src="../assets/img/campus.jpg" alt="CTU Campus" />
+      </div>
+    </aside>
+    <div class="main">
+      <header class="topbar">
+        <div class="topbar-left">
+          <img src="../assets/img/logo.png" alt="CTU Logo" /><b
+            >Cebu Technological University — Daanbantayan Campus</b
+          >
+        </div>
+        <div class="topbar-right">
+          <div class="bell" id="notifBell">
+            <i class="bi bi-bell"></i
+            ><span id="notifCount" class="hidden-badge">0</span>
+            <div class="notif-dropdown" id="notifDropdown">
+              <div class="notif-dropdown-head">
+                <b><i class="bi bi-bell-fill"></i> Notifications</b
+                ><button
+                  type="button"
+                  class="notif-sound-btn"
+                  id="notifSoundBtn"
+                >
+                  <i class="bi bi-volume-mute-fill"></i> Sound Off
+                </button>
+              </div>
+              <div id="notifList">
+                <div class="notif-item empty">Loading notifications...</div>
+              </div>
+              <a class="notif-dropdown-foot" href="receive.html"
+                >View All Notifications</a
+              >
+            </div>
+          </div>
+          <div class="profile" onclick="toggleProfile(event)">
+            <img
+              src="../assets/img/system-logo.jpg"
+              id="topbarAvatarImg"
+              alt="Admin"
+            />
+            <div class="profile-text">
+              <b id="topbarName">MIS Administrator</b
+              ><span>MIS Office • Administrator</span>
+            </div>
+            <i class="bi bi-chevron-down"></i>
+            <div class="profile-dropdown" id="profileDropdown">
+              <a href="profile.html"
+                ><i class="bi bi-person-circle"></i> My Profile</a
+              >
+              <a href="settings.html"
+                ><i class="bi bi-gear-wide-connected"></i> Settings</a
+              >
+              <a href="change_password.html"
+                ><i class="bi bi-key-fill"></i> Change Password</a
+              >
+              <a href="../logout.php" class="logout-link"
+                ><i class="bi bi-box-arrow-right"></i> Logout</a
+              >
+            </div>
+          </div>
+        </div>
+      </header>
+      <section class="hero">
+        <img src="../assets/img/campus.jpg" alt="Campus" />
+        <div class="hero-overlay">
+          <h1 id="heroName">Welcome, MIS Administrator</h1>
+          <p>
+            Track, receive, and route documents across all offices in real time.
+          </p>
+          <div class="hero-line"></div>
+        </div>
+        <div class="hero-tag">
+          Centralized. Automated. <b>CTU Document Tracking System</b>
+        </div>
+      </section>
+      <section class="dash-search-row">
+        <div class="dash-search-box">
+          <i class="bi bi-search"></i
+          ><input
+            type="text"
+            id="dashSearch"
+            placeholder="Search tracking code, document name, or office..."
+            oninput="filterDashboard()"
+          /><button
+            type="button"
+            class="dash-search-clear hidden"
+            id="dashSearchClear"
+            onclick="clearDashSearch()"
+          >
+            Clear
+          </button>
+        </div>
+        <div class="dash-today">
+          <div class="dash-today-item">
+            <b id="todayIn">0</b><span>Arrived Today</span>
+          </div>
+          <div class="dash-today-item">
+            <b id="todayReceived">0</b><span>Received Today</span>
+          </div>
+          <div class="dash-today-item">
+            <b id="todaySent">0</b><span>Sent Today</span>
+          </div>
+        </div>
+      </section>
+      <div id="dashSearchResults" class="dash-search-results hidden"></div>
+      <section class="stats">
+        <div class="stat">
+          <div class="stat-icon red">
+            <i class="bi bi-file-earmark-text-fill"></i>
+          </div>
+          <div class="stat-text">
+            <b id="statTotal">0</b><span>Total Documents</span>
+          </div>
+        </div>
+        <div class="stat">
+          <div class="stat-icon gold">
+            <i class="bi bi-hourglass-split"></i>
+          </div>
+          <div class="stat-text">
+            <b id="statPending">0</b><span>Pending</span>
+          </div>
+        </div>
+        <div class="stat">
+          <div class="stat-icon blue"><i class="bi bi-inbox-fill"></i></div>
+          <div class="stat-text">
+            <b id="statReceive">0</b><span>For Receive</span>
+          </div>
+        </div>
+        <div class="stat">
+          <div class="stat-icon maroon">
+            <i class="bi bi-check-circle-fill"></i>
+          </div>
+          <div class="stat-text">
+            <b id="statReceived">0</b><span>Received</span>
+          </div>
+        </div>
+      </section>
+      <section class="panel dash-action-panel">
+        <div class="panel-head">
+          <b
+            ><i class="bi bi-exclamation-triangle-fill"></i> Need Your Action
+            <span class="pill pending" id="actionCount">0</span></b
+          ><a href="receive.html">Go to Receive →</a>
+        </div>
+        <div id="actionBody"><div class="empty">Loading...</div></div>
+      </section>
+      <section class="grid grid-2">
+        <div class="panel">
+          <div class="panel-head">
+            <b><i class="bi bi-bar-chart-fill"></i> Documents Overview</b
+            ><select id="chartRange" onchange="loadDashboard()">
+              <option value="6">Last 6 Months</option>
+              <option value="3">Last 3 Months</option>
+            </select>
+          </div>
+          <div class="chart-wrap">
+            <div class="chart-legend">
+              <span><span class="dot red"></span> Submitted</span
+              ><span><span class="dot blue"></span> Received</span
+              ><span><span class="dot gray"></span> Pending</span>
+            </div>
+            <canvas id="docChart" width="600" height="190"></canvas>
+            <p id="chartEmpty" class="empty hidden">No documents yet.</p>
+          </div>
+          <div class="quick-actions">
+            <a href="add_document.html"
+              ><i class="bi bi-file-earmark-plus-fill"></i
+              ><span>Submit Document</span></a
+            >
+            <a href="receive.html"
+              ><i class="bi bi-check-circle"></i><span>Receive</span></a
+            >
+            <a href="routing.html"
+              ><i class="bi bi-sign-turn-left"></i><span>Routing</span></a
+            >
+            <a href="reports.html"
+              ><i class="bi bi-bar-chart-fill"></i><span>View Reports</span></a
+            >
+          </div>
+        </div>
+        <div class="panel">
+          <div class="panel-head">
+            <b><i class="bi bi-clock-history"></i> Recent Documents</b
+            ><a href="routing.html">View All</a>
+          </div>
+          <table>
+            <thead>
+              <tr>
+                <th>Tracking Code</th>
+                <th>Document</th>
+                <th>Status</th>
+              </tr>
+            </thead>
+            <tbody id="recentBody">
+              <tr>
+                <td colspan="3" class="empty">Loading documents...</td>
+              </tr>
+            </tbody>
+          </table>
+          <div class="dash-office-head">
+            <b><i class="bi bi-bank"></i> Top Offices Sending Documents</b>
+          </div>
+          <div id="officeBody"><div class="empty">Loading...</div></div>
+        </div>
+      </section>
+      <section class="grid">
+        <div class="panel">
+          <div class="panel-head">
+            <b><i class="bi bi-bell-fill"></i> Notifications</b
+            ><a href="receive.html">View All →</a>
+          </div>
+          <div class="notif-list" id="dashboardNotifList">
+            <div class="notif-item empty">Loading notifications...</div>
+          </div>
+        </div>
+      </section>
+      <footer>
+        <span
+          >© 2026 Cebu Technological University — Daanbantayan Campus. All
+          rights reserved.</span
+        ><b>CTU Document Tracking System</b>
+      </footer>
+    </div>
+    <div id="toast" class="toast"></div>
+    <script>
+      if (localStorage.getItem("ctu_theme") === "dark")
+        document.body.classList.add("dark-mode");
+      var savedName =
+        localStorage.getItem("ctu_admin_name") || "MIS Administrator";
+      var savedAvatar = localStorage.getItem("ctu_admin_avatar");
+      document.getElementById("topbarName").textContent = savedName;
+      document.getElementById("heroName").textContent = "Welcome, " + savedName;
+      if (savedAvatar)
+        document.getElementById("topbarAvatarImg").src = savedAvatar;
+      function toggleProfile(e) {
+        e.stopPropagation();
+        document.getElementById("profileDropdown").classList.toggle("show");
+      }
+      document.addEventListener("click", function () {
+        var d = document.getElementById("profileDropdown");
+        if (d) d.classList.remove("show");
+        var n = document.getElementById("notifDropdown");
+        if (n) n.classList.remove("show");
+      });
+      function showToast(m, isErr) {
+        var t = document.getElementById("toast");
+        t.textContent = m;
+        t.className = "toast show " + (isErr ? "error" : "success");
+        setTimeout(function () {
+          t.className = "toast";
+        }, 4000);
+      }
+      function esc(s) {
+        var d = document.createElement("div");
+        d.textContent = s || "";
+        return d.innerHTML;
+      }
+      function isToday(raw) {
+        if (!raw) return false;
+        var d = new Date(String(raw).replace(" ", "T"));
+        var n = new Date();
+        return (
+          d.getFullYear() === n.getFullYear() &&
+          d.getMonth() === n.getMonth() &&
+          d.getDate() === n.getDate()
+        );
+      }
+      var allDocs = [];
+      async function loadDashboard() {
+        try {
+          var res = await fetch("../get_documents.php");
+          var data = await res.json();
+          if (Array.isArray(data)) allDocs = data;
+          else if (data && Array.isArray(data.data)) allDocs = data.data;
+          else if (data && Array.isArray(data.documents))
+            allDocs = data.documents;
+          else allDocs = [];
+        } catch (e) {
+          allDocs = [];
+        }
+        var total = allDocs.length;
+        var pending = allDocs.filter(function (d) {
+          return (d.status || "").toLowerCase().indexOf("pending") >= 0;
+        }).length;
+        var forReceive = allDocs.filter(function (d) {
+          return (
+            (d.to_office || "") === "MIS Office" &&
+            (d.status || "").toLowerCase() !== "received" &&
+            (d.status || "").toLowerCase() !== "returned"
+          );
+        }).length;
+        var received = allDocs.filter(function (d) {
+          return (d.status || "").toLowerCase() === "received";
+        }).length;
+        document.getElementById("statTotal").textContent = total;
+        document.getElementById("statPending").textContent = pending;
+        document.getElementById("statReceive").textContent = forReceive;
+        document.getElementById("statReceived").textContent = received;
+        var badge = document.getElementById("receiveBadge");
+        if (badge) {
+          badge.textContent = forReceive;
+          badge.classList.toggle("hidden-badge", forReceive <= 0);
+        }
+        document.getElementById("todayIn").textContent = allDocs.filter(
+          function (d) {
+            return (
+              isToday(d.date_submitted || d.created_at) &&
+              (d.to_office || "") === "MIS Office"
+            );
+          },
+        ).length;
+        document.getElementById("todayReceived").textContent = allDocs.filter(
+          function (d) {
+            return (
+              isToday(d.date_submitted || d.created_at) &&
+              (d.status || "").toLowerCase() === "received"
+            );
+          },
+        ).length;
+        document.getElementById("todaySent").textContent = allDocs.filter(
+          function (d) {
+            return (
+              isToday(d.date_submitted || d.created_at) &&
+              (d.from_office || "") === "MIS Office"
+            );
+          },
+        ).length;
+        var need = allDocs
+          .filter(function (d) {
+            return (
+              (d.to_office || "") === "MIS Office" &&
+              (d.status || "").toLowerCase() !== "received" &&
+              (d.status || "").toLowerCase() !== "returned"
+            );
+          })
+          .slice(0, 5);
+        document.getElementById("actionCount").textContent = forReceive;
+        var ab = document.getElementById("actionBody");
+        if (!need.length)
+          ab.innerHTML =
+            '<div class="empty">All clear. No documents waiting for MIS Office.</div>';
+        else
+          ab.innerHTML = need
+            .map(function (d) {
+              return (
+                '<div class="dash-action-item" onclick="goRouting(\'' +
+                esc(d.tracking_code) +
+                "')\"><div><b>" +
+                esc(d.tracking_code) +
+                "</b><span>" +
+                esc(d.document_name || d.title || "—") +
+                '</span></div><span class="pill pending">' +
+                esc(d.status || "Pending") +
+                '</span><i class="bi bi-chevron-right"></i></div>'
+              );
+            })
+            .join("");
+        var body = document.getElementById("recentBody");
+        if (!allDocs.length)
+          body.innerHTML =
+            '<tr><td colspan="3" class="empty">No documents yet.</td></tr>';
+        else {
+          var recent = allDocs.slice(0, 5);
+          body.innerHTML = recent
+            .map(function (d) {
+              var st = (d.status || "Pending").toLowerCase();
+              var cls = "pending";
+              if (st.indexOf("receiv") >= 0) cls = "received";
+              else if (st.indexOf("transit") >= 0 || st.indexOf("forward") >= 0)
+                cls = "transit";
+              else if (st.indexOf("return") >= 0) cls = "returned";
+              return (
+                '<tr class="click-row" onclick="goRouting(\'' +
+                esc(d.tracking_code) +
+                "')\"><td><b>" +
+                esc(d.tracking_code || "—") +
+                "</b></td><td>" +
+                esc(d.document_name || d.title || "—") +
+                '</td><td><span class="pill ' +
+                cls +
+                '">' +
+                esc(d.status || "Pending") +
+                "</span></td></tr>"
+              );
+            })
+            .join("");
+        }
+        var counts = {};
+        allDocs.forEach(function (d) {
+          var o = d.from_office || "Unknown";
+          counts[o] = (counts[o] || 0) + 1;
+        });
+        var sorted = Object.keys(counts)
+          .map(function (k) {
+            return { name: k, count: counts[k] };
+          })
+          .sort(function (a, b) {
+            return b.count - a.count;
+          })
+          .slice(0, 5);
+        var ob = document.getElementById("officeBody");
+        if (!sorted.length)
+          ob.innerHTML = '<div class="empty">No office data yet.</div>';
+        else {
+          var maxC = sorted[0].count || 1;
+          ob.innerHTML = sorted
+            .map(function (o) {
+              var pct = Math.round((o.count / maxC) * 100);
+              return (
+                '<div class="dash-office-row"><span class="dash-office-name">' +
+                esc(o.name) +
+                '</span><div class="dash-office-bar"><div style="width:' +
+                pct +
+                '%"></div></div><b>' +
+                o.count +
+                "</b></div>"
+              );
+            })
+            .join("");
+        }
+        drawChart();
+      }
+      function goRouting(code) {
+        if (code) localStorage.setItem("ctu_routing_search", code);
+        window.location.href = "routing.html";
+      }
+      function filterDashboard() {
+        var q = document
+          .getElementById("dashSearch")
+          .value.trim()
+          .toLowerCase();
+        var box = document.getElementById("dashSearchResults");
+        var clear = document.getElementById("dashSearchClear");
+        clear.classList.toggle("hidden", !q);
+        if (!q) {
+          box.classList.add("hidden");
+          box.innerHTML = "";
+          return;
+        }
+        var found = allDocs
+          .filter(function (d) {
+            return (
+              (d.tracking_code || "").toLowerCase().indexOf(q) >= 0 ||
+              (d.document_name || "").toLowerCase().indexOf(q) >= 0 ||
+              (d.from_office || "").toLowerCase().indexOf(q) >= 0 ||
+              (d.to_office || "").toLowerCase().indexOf(q) >= 0
+            );
+          })
+          .slice(0, 8);
+        box.classList.remove("hidden");
+        if (!found.length)
+          box.innerHTML =
+            '<div class="dash-search-empty">No document found for "' +
+            esc(q) +
+            '"</div>';
+        else
+          box.innerHTML =
+            '<div class="dash-search-label">' +
+            found.length +
+            " result(s)</div>" +
+            found
+              .map(function (d) {
+                return (
+                  '<div class="dash-search-item" onclick="goRouting(\'' +
+                  esc(d.tracking_code) +
+                  "')\"><b>" +
+                  esc(d.tracking_code) +
+                  "</b><span>" +
+                  esc(d.document_name || "—") +
+                  "</span></div>"
+                );
+              })
+              .join("");
+      }
+      function clearDashSearch() {
+        document.getElementById("dashSearch").value = "";
+        document.getElementById("dashSearchResults").classList.add("hidden");
+        document.getElementById("dashSearchClear").classList.add("hidden");
+      }
+      function drawChart() {
+        var canvas = document.getElementById("docChart");
+        if (!canvas) return;
+        var ctx = canvas.getContext("2d");
+        var months = parseInt(
+          document.getElementById("chartRange").value || "6",
+          10,
+        );
+        var labels = [];
+        var submitted = [];
+        var received = [];
+        var pendingArr = [];
+        var now = new Date();
+        for (var i = months - 1; i >= 0; i--) {
+          var dt = new Date(now.getFullYear(), now.getMonth() - i, 1);
+          var key =
+            dt.getFullYear() + "-" + String(dt.getMonth() + 1).padStart(2, "0");
+          labels.push(dt.toLocaleString("en", { month: "short" }));
+          var inMonth = allDocs.filter(function (d) {
+            var raw = d.date_submitted || d.created_at || "";
+            if (!raw) return false;
+            return String(raw).substring(0, 7) === key;
+          });
+          submitted.push(inMonth.length);
+          received.push(
+            inMonth.filter(function (d) {
+              return (d.status || "").toLowerCase() === "received";
+            }).length,
+          );
+          pendingArr.push(
+            inMonth.filter(function (d) {
+              return (d.status || "").toLowerCase().indexOf("pending") >= 0;
+            }).length,
+          );
+        }
+        document
+          .getElementById("chartEmpty")
+          .classList.toggle("hidden", allDocs.length > 0);
+        var W = canvas.width,
+          H = canvas.height;
+        ctx.clearRect(0, 0, W, H);
+        var max = Math.max(
+          1,
+          Math.max.apply(null, submitted.concat(received, pendingArr)),
+        );
+        var padL = 32,
+          padB = 26,
+          padT = 12;
+        var chartH = H - padT - padB,
+          chartW = W - padL - 10;
+        ctx.strokeStyle = "#ddd";
+        ctx.fillStyle = "#888";
+        ctx.font = "11px Poppins";
+        for (var g = 0; g <= 4; g++) {
+          var y = padT + (chartH / 4) * g;
+          ctx.beginPath();
+          ctx.moveTo(padL, y);
+          ctx.lineTo(W - 10, y);
+          ctx.stroke();
+          ctx.fillText(String(Math.round(max * (1 - g / 4))), 6, y + 4);
+        }
+        var step = chartW / labels.length;
+        var colors = ["#c0392b", "#3a7bff", "#999"];
+        [submitted, received, pendingArr].forEach(function (arr, ci) {
+          ctx.strokeStyle = colors[ci];
+          ctx.lineWidth = 2.5;
+          ctx.beginPath();
+          arr.forEach(function (v, idx) {
+            var x = padL + step * idx + step / 2;
+            var y = padT + chartH - (v / max) * chartH;
+            if (idx === 0) ctx.moveTo(x, y);
+            else ctx.lineTo(x, y);
+          });
+          ctx.stroke();
+          arr.forEach(function (v, idx) {
+            var x = padL + step * idx + step / 2;
+            var y = padT + chartH - (v / max) * chartH;
+            ctx.fillStyle = colors[ci];
+            ctx.beginPath();
+            ctx.arc(x, y, 4, 0, Math.PI * 2);
+            ctx.fill();
+          });
+        });
+        ctx.fillStyle = "#555";
+        labels.forEach(function (l, idx) {
+          var x = padL + step * idx + step / 2;
+          ctx.fillText(l, x - 12, H - 6);
+        });
+      }
+      loadDashboard();
+    </script>
+    <script src="../assets/js/notifications.js"></script>
+  </body>
+</html>

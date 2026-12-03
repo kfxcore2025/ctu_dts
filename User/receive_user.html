@@ -1,0 +1,391 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>CTU DTS | Receive</title>
+    <link
+      href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700;800;900&display=swap"
+      rel="stylesheet"
+    />
+    <link
+      rel="stylesheet"
+      href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css"
+    />
+    <link rel="stylesheet" href="../assets/css/user.css" />
+  </head>
+  <body>
+    <aside class="sidebar">
+      <div class="sidebar-logo">
+        <img src="../assets/img/system-logo.jpg" alt="CTU Logo" />
+        <h2>CTU</h2>
+        <p>Document<br />Tracking System</p>
+        <span id="sidebarOffice">User</span>
+      </div>
+      <nav class="sidebar-nav">
+        <a href="dashboard_user.html"
+          ><i class="bi bi-ui-checks-grid"></i> Dashboard</a
+        >
+        <a href="submit_user.html"
+          ><i class="bi bi-file-earmark-plus-fill"></i> Submit Document</a
+        >
+        <a href="my_documents.html"
+          ><i class="bi bi-folder-fill"></i> My Documents</a
+        >
+        <a href="receive_user.html" class="active"
+          ><i class="bi bi-check-circle"></i> Receive</a
+        >
+        <a href="history_user.html"
+          ><i class="bi bi-clock-history"></i> History</a
+        >
+        <a href="track.html"
+          ><i class="bi bi-qr-code-scan"></i> Track Document</a
+        >
+      </nav>
+      <div class="sidebar-campus">
+        <img src="../assets/img/campus.jpg" alt="CTU Campus" />
+      </div>
+    </aside>
+    <div class="main">
+      <header class="topbar">
+        <div class="topbar-left">
+          <img src="../assets/img/logo.png" alt="CTU Logo" /><b
+            >Cebu Technological University — Daanbantayan Campus</b
+          >
+        </div>
+        <div class="topbar-right">
+          <div class="bell" id="notifBell">
+            <i class="bi bi-bell"></i
+            ><span id="notifCount" class="hidden-badge">0</span>
+            <div class="notif-dropdown" id="notifDropdown">
+              <div class="notif-dropdown-head">
+                <b><i class="bi bi-bell-fill"></i> Notifications</b
+                ><button
+                  type="button"
+                  class="notif-sound-btn"
+                  id="notifSoundBtn"
+                >
+                  <i class="bi bi-volume-mute-fill"></i> Sound Off
+                </button>
+              </div>
+              <div id="notifList">
+                <div class="notif-item empty">Loading notifications...</div>
+              </div>
+              <a class="notif-dropdown-foot" href="receive_user.html"
+                >View All Notifications</a
+              >
+            </div>
+          </div>
+          <div class="profile" onclick="toggleProfile(event)">
+            <img
+              src="../assets/img/system-logo.jpg"
+              id="topbarAvatarImg"
+              alt="User"
+            />
+            <div class="profile-text">
+              <b id="topbarName">User</b
+              ><span id="topbarOffice">Office • User</span>
+            </div>
+            <i class="bi bi-chevron-down"></i>
+            <div class="profile-dropdown" id="profileDropdown">
+              <a href="profile_user.html"
+                ><i class="bi bi-person-circle"></i> My Profile</a
+              ><a href="settings_user.html"
+                ><i class="bi bi-gear-wide-connected"></i> Settings</a
+              ><a href="change_password_user.html"
+                ><i class="bi bi-key-fill"></i> Change Password</a
+              ><a href="../logout.php" class="logout-link"
+                ><i class="bi bi-box-arrow-right"></i> Logout</a
+              >
+            </div>
+          </div>
+        </div>
+      </header>
+      <div class="reports-hero">
+        <div>
+          <span class="reports-tag"
+            ><i class="bi bi-check-circle"></i> RECEIVE DOCUMENTS</span
+          >
+          <h2>Receive</h2>
+          <p>
+            <span id="receiveTotal">0</span> documents sent to
+            <b id="receiveOffice">your office</b>.
+          </p>
+        </div>
+      </div>
+      <div class="reports-card reports-table-card">
+        <div class="history-toolbar2">
+          <div class="routing-search">
+            <i class="bi bi-search"></i
+            ><input
+              type="text"
+              id="searchInput"
+              placeholder="Search tracking code, document..."
+              oninput="render()"
+            />
+          </div>
+          <select id="statusFilter" onchange="render()">
+            <option value="">All</option>
+            <option value="pending">Pending</option>
+            <option value="received">Received</option>
+          </select>
+        </div>
+        <div class="routing-table-wrap">
+          <table class="route-table">
+            <thead>
+              <tr>
+                <th>Tracking Code</th>
+                <th>Document</th>
+                <th>From Office</th>
+                <th>Due Date</th>
+                <th>Status</th>
+                <th>Action</th>
+              </tr>
+            </thead>
+            <tbody id="receiveBody">
+              <tr>
+                <td colspan="6" class="empty">Loading...</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+        <div class="table-footer">
+          <span id="receiveCount">Showing 0 documents</span
+          ><span>Only for your office</span>
+        </div>
+      </div>
+      <footer>
+        <span
+          >© 2026 Cebu Technological University — Daanbantayan Campus. All
+          rights reserved.</span
+        ><b>CTU Document Tracking System</b>
+      </footer>
+    </div>
+    <div class="modal hidden" id="actionModal">
+      <div class="modal-box">
+        <div class="modal-head">
+          <b id="actionTitle">Receive Document</b
+          ><button
+            class="modal-close"
+            type="button"
+            onclick="closeModal('actionModal')"
+          >
+            ×
+          </button>
+        </div>
+        <div id="actionContent"></div>
+        <div class="form-group-v2">
+          <label>Note</label
+          ><textarea
+            id="actionNote"
+            rows="2"
+            placeholder="Optional note"
+          ></textarea>
+        </div>
+        <div class="modal-actions">
+          <button
+            type="button"
+            class="btn-ghost"
+            onclick="closeModal('actionModal')"
+          >
+            Cancel</button
+          ><button
+            type="button"
+            class="btn-primary"
+            id="actionBtn"
+            onclick="doAction()"
+          >
+            Confirm
+          </button>
+        </div>
+      </div>
+    </div>
+    <div id="toast" class="toast"></div>
+    <script src="../assets/js/notifications.js"></script>
+    <script>
+      if (localStorage.getItem("ctu_theme") === "dark")
+        document.body.classList.add("dark-mode");
+      var myName = localStorage.getItem("ctu_user_name") || "User";
+      var myOffice = localStorage.getItem("ctu_user_office") || "";
+      var myEmail = localStorage.getItem("ctu_user_email") || "";
+      var myAvatar = localStorage.getItem("ctu_user_avatar");
+      document.getElementById("topbarName").textContent = myName;
+      document.getElementById("topbarOffice").textContent =
+        myOffice + " • User";
+      document.getElementById("sidebarOffice").textContent =
+        myOffice + " — User";
+      document.getElementById("receiveOffice").textContent = myOffice;
+      if (myAvatar) document.getElementById("topbarAvatarImg").src = myAvatar;
+      function toggleProfile(e) {
+        e.stopPropagation();
+        document.getElementById("profileDropdown").classList.toggle("show");
+      }
+      document.addEventListener("click", function () {
+        var d = document.getElementById("profileDropdown");
+        if (d) d.classList.remove("show");
+        var n = document.getElementById("notifDropdown");
+        if (n) n.classList.remove("show");
+      });
+      function showToast(m, isErr) {
+        var t = document.getElementById("toast");
+        t.textContent = m;
+        t.className = "toast show " + (isErr ? "error" : "success");
+        setTimeout(function () {
+          t.className = "toast";
+        }, 4000);
+      }
+      function esc(s) {
+        var d = document.createElement("div");
+        d.textContent = s || "";
+        return d.innerHTML;
+      }
+      function fmtDate(raw) {
+        if (!raw) return "—";
+        var d = new Date(String(raw).replace(" ", "T"));
+        if (isNaN(d)) return String(raw);
+        return d.toLocaleDateString("en", {
+          month: "short",
+          day: "numeric",
+          year: "numeric",
+        });
+      }
+      function closeModal(id) {
+        document.getElementById(id).classList.add("hidden");
+      }
+      var allDocs = [],
+        currentCode = "",
+        currentAction = "Received";
+      async function load() {
+        try {
+          var res = await fetch("../get_documents.php");
+          var data = await res.json();
+          var all = Array.isArray(data)
+            ? data
+            : data.data || data.documents || [];
+          allDocs = all.filter(function (d) {
+            return (d.to_office || "") === myOffice;
+          });
+        } catch (e) {
+          allDocs = [];
+        }
+        document.getElementById("receiveTotal").textContent = allDocs.length;
+        render();
+      }
+      function render() {
+        var q = document
+          .getElementById("searchInput")
+          .value.trim()
+          .toLowerCase();
+        var st = document.getElementById("statusFilter").value.toLowerCase();
+        var list = allDocs.filter(function (d) {
+          if (st && (d.status || "").toLowerCase() !== st) return false;
+          if (q) {
+            var hay = (
+              (d.tracking_code || "") +
+              " " +
+              (d.document_name || "") +
+              " " +
+              (d.from_office || "")
+            ).toLowerCase();
+            if (hay.indexOf(q) === -1) return false;
+          }
+          return true;
+        });
+        document.getElementById("receiveCount").textContent =
+          "Showing " + list.length + " documents";
+        var body = document.getElementById("receiveBody");
+        if (!list.length) {
+          body.innerHTML =
+            '<tr><td colspan="6" class="empty">No documents sent to your office.</td></tr>';
+          return;
+        }
+        body.innerHTML = list
+          .map(function (d) {
+            var canReceive = (d.status || "").toLowerCase() === "pending";
+            return (
+              '<tr><td><b style="color:#5a1111">' +
+              esc(d.tracking_code) +
+              "</b></td><td>" +
+              esc(d.document_name || "—") +
+              "</td><td>" +
+              esc(d.from_office || "—") +
+              "</td><td>" +
+              fmtDate(d.due_date) +
+              '</td><td><span class="pill pending">' +
+              esc(d.status || "Pending") +
+              "</span></td><td>" +
+              (canReceive
+                ? '<button class="btn-small btn-view" type="button" onclick="openAction(\'' +
+                  esc(d.tracking_code) +
+                  "','Received')\">Receive</button>"
+                : '<button class="btn-small btn-view" type="button" onclick="openAction(\'' +
+                  esc(d.tracking_code) +
+                  "','View')\">View</button>") +
+              "</td></tr>"
+            );
+          })
+          .join("");
+      }
+      function openAction(code, action) {
+        var d = allDocs.find(function (x) {
+          return x.tracking_code === code;
+        });
+        if (!d) return;
+        currentCode = code;
+        currentAction = action;
+        document.getElementById("actionTitle").textContent =
+          action === "View" ? "Document Details" : "Receive Document";
+        document.getElementById("actionContent").innerHTML =
+          '<div class="detail-grid"><div><span>Tracking Code</span><b>' +
+          esc(d.tracking_code) +
+          "</b></div><div><span>Document</span><b>" +
+          esc(d.document_name || "—") +
+          "</b></div><div><span>From</span><b>" +
+          esc(d.from_office || "—") +
+          "</b></div><div><span>To</span><b>" +
+          esc(d.to_office || "—") +
+          "</b></div><div><span>Reason</span><b>" +
+          esc(d.reason || "—") +
+          "</b></div><div><span>Due Date</span><b>" +
+          fmtDate(d.due_date) +
+          '</b></div></div><div class="detail-block"><span>Description</span><p>' +
+          esc(d.description || "—") +
+          "</p></div>";
+        document.getElementById("actionBtn").textContent =
+          action === "View" ? "Close" : "Confirm Receive";
+        document.getElementById("actionNote").value = "";
+        document.getElementById("actionModal").classList.remove("hidden");
+      }
+      async function doAction() {
+        if (currentAction === "View") {
+          closeModal("actionModal");
+          return;
+        }
+        var note = document.getElementById("actionNote").value.trim();
+        try {
+          var res = await fetch("../update_document_status.php", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({
+              tracking_code: currentCode,
+              status: "Received",
+              performed_by: myEmail,
+              note: note,
+            }),
+          });
+          var out = await res.json();
+          if (!out.success) {
+            showToast(out.message || "Cannot receive.", true);
+            return;
+          }
+          showToast("Document received.");
+          closeModal("actionModal");
+          load();
+        } catch (e) {
+          showToast("Cannot connect to server.", true);
+        }
+      }
+      load();
+    </script>
+  </body>
+</html>

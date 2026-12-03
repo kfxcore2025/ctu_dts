@@ -1,0 +1,196 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>CTU DTS | Reports</title>
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700;800;900&display=swap" rel="stylesheet" />
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" />
+<link rel="stylesheet" href="../assets/css/administrator.css" />
+</head>
+<body>
+<aside class="sidebar">
+  <div class="sidebar-logo"><img src="../assets/img/system-logo.jpg" alt="CTU Logo" /><h2>CTU</h2><p>Document<br />Tracking System</p><span>MIS Office — Administrator</span></div>
+  <nav class="sidebar-nav">
+    <a href="dashboard_admin.html"><i class="bi bi-ui-checks-grid"></i> Dashboard</a>
+    <a href="receive.html"><i class="bi bi-check-circle"></i> Receive</a>
+    <a href="add_document.html"><i class="bi bi-file-earmark-plus-fill"></i> Submit Document</a>
+    <a href="routing.html"><i class="bi bi-sign-turn-left"></i> Routing</a>
+    <a href="history.html"><i class="bi bi-clock-history"></i> History</a>
+    <a href="reports.html" class="active"><i class="bi bi-bar-chart-fill"></i> Reports</a>
+    <a href="users.html"><i class="bi bi-people-fill"></i> Users</a>
+    <a href="offices.html"><i class="bi bi-bank"></i> Offices / Departments</a>
+  </nav>
+  <div class="sidebar-campus"><img src="../assets/img/campus.jpg" alt="CTU Campus" /></div>
+</aside>
+
+<div class="main">
+  <header class="topbar">
+    <div class="topbar-left"><img src="../assets/img/logo.png" alt="CTU Logo" /><b>Cebu Technological University — Daanbantayan Campus</b></div>
+    <div class="topbar-right">
+      <div class="bell" id="notifBell"><i class="bi bi-bell"></i><span id="notifCount" class="hidden-badge">0</span>
+        <div class="notif-dropdown" id="notifDropdown"><div class="notif-dropdown-head"><b><i class="bi bi-bell-fill"></i> Notifications</b><button type="button" class="notif-sound-btn" id="notifSoundBtn"><i class="bi bi-volume-mute-fill"></i> Sound Off</button></div><div id="notifList"><div class="notif-item empty">Loading notifications...</div></div><a class="notif-dropdown-foot" href="receive.html">View All Notifications</a></div>
+      </div>
+      <div class="profile" onclick="toggleProfile(event)"><img src="../assets/img/system-logo.jpg" id="topbarAvatarImg" alt="Admin" /><div class="profile-text"><b id="topbarName">MIS Administrator</b><span>MIS Office • Administrator</span></div><i class="bi bi-chevron-down"></i><div class="profile-dropdown" id="profileDropdown"><a href="profile.html"><i class="bi bi-person-circle"></i> My Profile</a><a href="settings.html"><i class="bi bi-gear-wide-connected"></i> Settings</a><a href="change_password.html"><i class="bi bi-key-fill"></i> Change Password</a><a href="../logout.php" class="logout-link"><i class="bi bi-box-arrow-right"></i> Logout</a></div></div>
+    </div>
+  </header>
+
+  <div class="reports-hero">
+    <div><span class="reports-tag"><i class="bi bi-bar-chart-fill"></i> ADMINISTRATOR REPORTS</span><h2>Reports & Analytics</h2><p>Summary of all documents, offices, and overdue items.</p></div>
+    <div class="reports-hero-actions">
+      <button class="btn-ghost" type="button" onclick="exportCSV()"><i class="bi bi-file-earmark-spreadsheet"></i> Download CSV</button>
+      <button class="btn-primary" type="button" onclick="window.print()"><i class="bi bi-printer"></i> Print Report</button>
+    </div>
+  </div>
+
+  <div class="reports-filters">
+    <div class="reports-chips">
+      <button class="routing-chip active" type="button" data-range="all" onclick="setRange(this)">All Time</button>
+      <button class="routing-chip" type="button" data-range="today" onclick="setRange(this)">Today</button>
+      <button class="routing-chip" type="button" data-range="week" onclick="setRange(this)">This Week</button>
+      <button class="routing-chip" type="button" data-range="month" onclick="setRange(this)">This Month</button>
+    </div>
+    <select id="officeFilter" onchange="renderAll()"><option value="">All Offices</option></select>
+    <select id="statusFilter" onchange="renderAll()"><option value="">All Status</option><option value="pending">Pending</option><option value="received">Received</option><option value="forwarded">Forwarded</option><option value="returned">Returned</option></select>
+  </div>
+
+  <div class="routing-stats">
+    <div class="routing-stat"><b id="rTotal">0</b><span>Total Documents</span><small id="rTotalSub">In selected period</small></div>
+    <div class="routing-stat blue"><b id="rReceived">0</b><span>Received</span><small>Completed</small></div>
+    <div class="routing-stat gold"><b id="rPending">0</b><span>Pending</span><small>Waiting for action</small></div>
+    <div class="routing-stat red"><b id="rOverdue">0</b><span>Overdue</span><small>Past due date</small></div>
+    <div class="routing-stat"><b id="rRate">0%</b><span>Completion Rate</span><small>Received / Total</small></div>
+  </div>
+
+  <div class="reports-grid">
+    <div class="reports-card">
+      <div class="reports-card-head"><b><i class="bi bi-pie-chart-fill"></i> Status Breakdown</b></div>
+      <div id="statusBars"></div>
+    </div>
+    <div class="reports-card">
+      <div class="reports-card-head"><b><i class="bi bi-bank"></i> Top Offices — Most Documents Sent</b><a href="offices.html">View Offices →</a></div>
+      <div id="topOffices"></div>
+    </div>
+  </div>
+
+  <div class="reports-card reports-table-card">
+    <div class="reports-card-head"><b><i class="bi bi-exclamation-triangle-fill"></i> Overdue Documents</b><span id="overdueCount">0 overdue</span></div>
+    <div class="routing-table-wrap"><table class="route-table"><thead><tr><th>Tracking Code</th><th>Document</th><th>From → To</th><th>Due Date</th><th>Days Overdue</th><th>Status</th><th>Action</th></tr></thead><tbody id="overdueBody"><tr><td colspan="7" class="empty">No overdue documents.</td></tr></tbody></table></div>
+  </div>
+
+  <div class="reports-card reports-table-card">
+    <div class="reports-card-head"><b><i class="bi bi-clock-history"></i> Recent Activity</b><a href="routing.html">View Routing →</a></div>
+    <div class="routing-table-wrap"><table class="route-table"><thead><tr><th>Tracking Code</th><th>Document</th><th>From → To</th><th>Date</th><th>Status</th></tr></thead><tbody id="recentBody"><tr><td colspan="5" class="empty">Loading...</td></tr></tbody></table></div>
+  </div>
+
+  <footer><span>© 2026 Cebu Technological University — Daanbantayan Campus. All rights reserved.</span><b>CTU Document Tracking System</b></footer>
+</div>
+
+<div id="toast" class="toast"></div>
+<script src="../assets/js/notifications.js"></script>
+<script>
+if (localStorage.getItem("ctu_theme") === "dark") document.body.classList.add("dark-mode");
+var savedName = localStorage.getItem("ctu_admin_name") || "MIS Administrator";
+var savedAvatar = localStorage.getItem("ctu_admin_avatar");
+document.getElementById("topbarName").textContent = savedName;
+if (savedAvatar) document.getElementById("topbarAvatarImg").src = savedAvatar;
+function toggleProfile(e){ e.stopPropagation(); document.getElementById("profileDropdown").classList.toggle("show"); }
+document.addEventListener("click", function(){ var d=document.getElementById("profileDropdown"); if(d) d.classList.remove("show"); var n=document.getElementById("notifDropdown"); if(n) n.classList.remove("show"); });
+function showToast(m,isErr){ var t=document.getElementById("toast"); t.textContent=m; t.className="toast show "+(isErr?"error":"success"); setTimeout(function(){ t.className="toast"; },4000); }
+function esc(s){ var d=document.createElement("div"); d.textContent=s||""; return d.innerHTML; }
+function fmtDate(raw){ if(!raw) return "—"; var d=new Date(String(raw).replace(" ","T")); if(isNaN(d)) return String(raw); return d.toLocaleDateString("en",{month:"short",day:"numeric",year:"numeric"}); }
+
+var OFFICES = ["Accounting","Admin Office","Assistant Campus Director / Dean of Instruction","Back Office","BSFI Department","BSHM Department","BSIT Department","BSTM Department","Campus Director Office","Cashier Office","Clinic","Cultural Department","Extension Office","Guidance Office","HRMO","IAI / SIAP","ICPA","Library","Maintenance / Carpentry","MIS Office","NSTP","PACD / Guardhouse","Production Department","Research and Development","Smart Room","SSG","Students Affairs Services","Supply Office","University Registrar"];
+var sel = document.getElementById("officeFilter");
+OFFICES.forEach(function(o){ var op=document.createElement("option"); op.value=o; op.textContent=o; sel.appendChild(op); });
+
+var allDocs = [], currentRange = "all";
+function getDueInfo(d){
+  var raw = d.due_date || "";
+  if(!raw) return { days:null, isOverdue:false };
+  var due = new Date(String(raw).replace(" ","T")); due.setHours(0,0,0,0);
+  var today = new Date(); today.setHours(0,0,0,0);
+  var diff = Math.round((due - today)/(1000*60*60*24));
+  return { days:diff, isOverdue: diff < 0 };
+}
+function inRange(d){
+  if(currentRange==="all") return true;
+  var dt = new Date(String(d.created_at||d.date_submitted||"").replace(" ","T"));
+  if(isNaN(dt)) return true;
+  var today = new Date(); today.setHours(0,0,0,0);
+  if(currentRange==="today") return dt >= today;
+  if(currentRange==="week"){ var w = new Date(today); w.setDate(w.getDate()-7); return dt >= w; }
+  if(currentRange==="month"){ var m = new Date(today); m.setDate(m.getDate()-30); return dt >= m; }
+  return true;
+}
+function setRange(btn){
+  document.querySelectorAll(".reports-chips .routing-chip").forEach(function(b){ b.classList.remove("active"); });
+  btn.classList.add("active"); currentRange = btn.getAttribute("data-range"); renderAll();
+}
+function filtered(){
+  var off = document.getElementById("officeFilter").value;
+  var st = document.getElementById("statusFilter").value.toLowerCase();
+  return allDocs.filter(function(d){
+    if(!inRange(d)) return false;
+    if(off && d.from_office!==off && d.to_office!==off) return false;
+    if(st && (d.status||"").toLowerCase()!==st) return false;
+    return true;
+  });
+}
+async function loadDocs(){
+  try{
+    var res = await fetch("../get_documents.php"); var data = await res.json();
+    allDocs = Array.isArray(data) ? data : (data.data || data.documents || []);
+    renderAll();
+  }catch(e){ document.getElementById("recentBody").innerHTML = '<tr><td colspan="5" class="empty">Cannot connect to server.</td></tr>'; }
+}
+function renderAll(){
+  var list = filtered();
+  var total = list.length;
+  var received = list.filter(function(d){ return (d.status||"").toLowerCase()==="received"; }).length;
+  var pending = list.filter(function(d){ return ["pending","for receive"].indexOf((d.status||"").toLowerCase())!==-1; }).length;
+  var overdue = list.filter(function(d){ return getDueInfo(d).isOverdue; });
+  document.getElementById("rTotal").textContent = total;
+  document.getElementById("rReceived").textContent = received;
+  document.getElementById("rPending").textContent = pending;
+  document.getElementById("rOverdue").textContent = overdue.length;
+  document.getElementById("rRate").textContent = total ? Math.round(received/total*100)+"%" : "0%";
+  // Status bars
+  var cats = [["Pending",pending,"#f2a900"],["Received",received,"#1e7d32"],["Forwarded",list.filter(function(d){return (d.status||"").toLowerCase()==="forwarded";}).length,"#3a7bff"],["Returned",list.filter(function(d){return (d.status||"").toLowerCase()==="returned";}).length,"#c62828"]];
+  document.getElementById("statusBars").innerHTML = cats.map(function(c){
+    var pct = total ? Math.round(c[1]/total*100) : 0;
+    return '<div class="report-bar-row"><div class="report-bar-label"><b>'+c[0]+'</b><span>'+c[1]+' • '+pct+'%</span></div><div class="report-bar-track"><div class="report-bar-fill" style="width:'+pct+'%;background:'+c[2]+'"></div></div></div>';
+  }).join("");
+  // Top offices
+  var counts = {};
+  list.forEach(function(d){ if(d.from_office) counts[d.from_office]=(counts[d.from_office]||0)+1; });
+  var sorted = Object.keys(counts).sort(function(a,b){ return counts[b]-counts[a]; }).slice(0,5);
+  var max = sorted.length ? counts[sorted[0]] : 1;
+  document.getElementById("topOffices").innerHTML = sorted.length ? sorted.map(function(o){
+    return '<div class="report-bar-row"><div class="report-bar-label"><b>'+esc(o)+'</b><span>'+counts[o]+' documents</span></div><div class="report-bar-track"><div class="report-bar-fill" style="width:'+Math.round(counts[o]/max*100)+'%;background:#5a1111"></div></div></div>';
+  }).join("") : '<div class="empty">No data.</div>';
+  // Overdue
+  document.getElementById("overdueCount").textContent = overdue.length + " overdue";
+  document.getElementById("overdueBody").innerHTML = overdue.length ? overdue.map(function(d){
+    var days = Math.abs(getDueInfo(d).days);
+    return '<tr class="row-overdue"><td><b style="color:#5a1111">'+esc(d.tracking_code)+'</b></td><td>'+esc(d.document_name||"—")+'</td><td>'+esc(d.from_office||"—")+' &gt; '+esc(d.to_office||"—")+'</td><td>'+fmtDate(d.due_date)+'</td><td><b class="due-overdue">'+days+' day(s)</b></td><td><span class="pill pending">'+esc(d.status||"Pending")+'</span></td><td><button class="btn-small btn-view" type="button" onclick="window.location.href=\'routing.html\'">View</button></td></tr>';
+  }).join("") : '<tr><td colspan="7" class="empty">No overdue documents.</td></tr>';
+  // Recent
+  var recent = list.slice().sort(function(a,b){ return new Date(b.created_at||b.date_submitted||0)-new Date(a.created_at||a.date_submitted||0); }).slice(0,5);
+  document.getElementById("recentBody").innerHTML = recent.length ? recent.map(function(d){
+    return '<tr><td><b style="color:#5a1111">'+esc(d.tracking_code)+'</b></td><td>'+esc(d.document_name||"—")+'</td><td>'+esc(d.from_office||"—")+' &gt; '+esc(d.to_office||"—")+'</td><td>'+fmtDate(d.created_at||d.date_submitted)+'</td><td><span class="pill pending">'+esc(d.status||"Pending")+'</span></td></tr>';
+  }).join("") : '<tr><td colspan="5" class="empty">No documents.</td></tr>';
+}
+function exportCSV(){
+  var list = filtered();
+  var rows = [["Tracking Code","Document Name","From Office","To Office","Reason","Due Date","Status","Date Submitted"]];
+  list.forEach(function(d){ rows.push([d.tracking_code||"",d.document_name||"",d.from_office||"",d.to_office||"",d.reason||"",d.due_date||"",d.status||"",d.created_at||d.date_submitted||""]); });
+  var csv = rows.map(function(r){ return r.map(function(c){ return '"'+String(c).replace(/"/g,'""')+'"'; }).join(","); }).join("\n");
+  var blob = new Blob([csv], { type:"text/csv" });
+  var a = document.createElement("a"); a.href = URL.createObjectURL(blob); a.download = "CTU-DTS-Report.csv"; a.click();
+  showToast("Report downloaded.");
+}
+loadDocs();
+</script>
+</body>
+</html>

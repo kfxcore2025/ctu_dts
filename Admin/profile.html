@@ -1,0 +1,273 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>CTU DTS | My Profile</title>
+    <link
+      href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700;800&display=swap"
+      rel="stylesheet"
+    />
+    <link
+      rel="stylesheet"
+      href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css"
+    />
+    <link rel="stylesheet" href="../assets/css/administrator.css" />
+  </head>
+  <body>
+    <aside class="sidebar">
+      <div class="sidebar-logo">
+        <img src="../assets/img/system-logo.jpg" />
+        <h2>CTU</h2>
+        <p>Document<br />Tracking System</p>
+        <span>MIS Office — Administrator</span>
+      </div>
+      <nav class="sidebar-nav">
+        <a href="dashboard_admin.html"
+          ><i class="bi bi-ui-checks-grid"></i> Dashboard</a
+        ><a href="receive.html"
+          ><i class="bi bi-check-circle"></i> Receive
+          <span class="badge hidden-badge" id="receiveBadge">0</span></a
+        ><a href="add_document.html"
+          ><i class="bi bi-file-earmark-plus-fill"></i> Submit Document</a
+        ><a href="routing.html"><i class="bi bi-sign-turn-left"></i> Routing</a
+        ><a href="history.html"><i class="bi bi-clock-history"></i> History</a
+        ><a href="reports.html"><i class="bi bi-bar-chart-fill"></i> Reports</a
+        ><a href="users.html"><i class="bi bi-people-fill"></i> Users</a
+        ><a href="offices.html"
+          ><i class="bi bi-bank"></i> Offices / Departments</a
+        >
+      </nav>
+      <div class="sidebar-campus"><img src="../assets/img/campus.jpg" /></div>
+    </aside>
+    <div class="main">
+      <header class="topbar">
+        <div class="topbar-left">
+          <img src="../assets/img/logo.png" /><b
+            >Cebu Technological University — Daanbantayan Campus</b
+          >
+        </div>
+        <div class="topbar-right">
+          <div class="bell" id="notifBell">
+            <i class="bi bi-bell"></i
+            ><span id="notifCount" class="hidden-badge">0</span>
+            <div class="notif-dropdown" id="notifDropdown">
+              <div class="notif-dropdown-head">
+                <b><i class="bi bi-bell-fill"></i> Notifications</b
+                ><button
+                  type="button"
+                  class="notif-sound-btn"
+                  id="notifSoundBtn"
+                >
+                  <i class="bi bi-volume-mute-fill"></i> Sound Off
+                </button>
+              </div>
+              <div id="notifList">
+                <div class="notif-item empty">Loading notifications...</div>
+              </div>
+              <a class="notif-dropdown-foot" href="receive.html"
+                >View All Notifications</a
+              >
+            </div>
+          </div>
+          <div class="profile" onclick="toggleProfile(event)">
+            <img src="../assets/img/system-logo.jpg" id="topbarAvatarImg" />
+            <div class="profile-text">
+              <b id="topbarName">MIS Administrator</b
+              ><small>MIS Office • Administrator</small>
+            </div>
+            <i class="bi bi-chevron-down"></i>
+            <div class="profile-dropdown" id="profileDropdown">
+              <a href="profile.html"
+                ><i class="bi bi-person-circle"></i> My Profile</a
+              ><a href="settings.html"
+                ><i class="bi bi-gear-wide-connected"></i> Settings</a
+              ><a href="change_password.html"
+                ><i class="bi bi-key-fill"></i> Change Password</a
+              ><a href="../logout.php" class="logout-link"
+                ><i class="bi bi-box-arrow-right"></i> Logout</a
+              >
+            </div>
+          </div>
+        </div>
+      </header>
+      <div class="page-head">
+        <div>
+          <h2><i class="bi bi-person-circle"></i> My Profile</h2>
+          <p>Change your Administrator profile here.</p>
+        </div>
+      </div>
+      <div class="profile-wrap">
+        <div class="profile-header-card">
+          <div class="profile-avatar-wrap">
+            <img src="../assets/img/system-logo.jpg" id="profileAvatar" /><label
+              class="profile-avatar-btn"
+              ><i class="bi bi-camera-fill"></i
+              ><input type="file" id="avatarInput" accept="image/*" hidden
+            /></label>
+          </div>
+          <div class="profile-header-info">
+            <h3 id="profileHeaderName">MIS Administrator</h3>
+            <p id="profileHeaderEmail">
+              mis.administrator@gmail.com • MIS Office
+            </p>
+            <span class="profile-role-badge"
+              ><i class="bi bi-shield-lock-fill"></i> ADMINISTRATOR</span
+            >
+          </div>
+        </div>
+        <div class="profile-card">
+          <h3>Profile Information</h3>
+          <p>Your current profile details.</p>
+          <div class="profile-info-grid">
+            <div class="profile-info-item">
+              <span>Full Name</span><b id="viewName">MIS Administrator</b>
+            </div>
+            <div class="profile-info-item">
+              <span>Email</span
+              ><b id="viewEmail">mis.administrator@gmail.com</b>
+            </div>
+            <div class="profile-info-item">
+              <span>Office</span><b>MIS Office</b>
+            </div>
+            <div class="profile-info-item">
+              <span>Role</span><b>Administrator</b>
+            </div>
+          </div>
+        </div>
+        <div class="profile-card">
+          <h3>Edit Profile</h3>
+          <p>Change your name and email, then click Save Changes.</p>
+          <form id="profileForm">
+            <div class="form-grid">
+              <div class="form-group">
+                <label>Full Name *</label
+                ><input
+                  type="text"
+                  id="fullName"
+                  value="MIS Administrator"
+                  required
+                />
+              </div>
+              <div class="form-group">
+                <label>Email *</label
+                ><input
+                  type="email"
+                  id="email"
+                  value="mis.administrator@gmail.com"
+                  required
+                />
+              </div>
+              <div class="form-group">
+                <label>Office</label
+                ><input type="text" value="MIS Office" readonly />
+              </div>
+              <div class="form-group">
+                <label>Role</label
+                ><input type="text" value="Administrator" readonly />
+              </div>
+            </div>
+            <div class="form-actions">
+              <button
+                type="button"
+                class="btn-ghost"
+                onclick="window.location.href = 'settings.html'"
+              >
+                Cancel</button
+              ><button type="submit" class="btn-primary" id="saveBtn">
+                Save Changes
+              </button>
+            </div>
+          </form>
+        </div>
+        <div class="profile-card">
+          <h3>Password</h3>
+          <p>To change your password, go to Change Password page.</p>
+          <div class="setting-row">
+            <div>
+              <b>Change Password</b><span>Update your account password.</span>
+            </div>
+            <a href="change_password.html" class="btn-test-sound"
+              ><i class="bi bi-key-fill"></i> Change Password</a
+            >
+          </div>
+        </div>
+      </div>
+      <footer>
+        <span
+          >© 2026 Cebu Technological University — Daanbantayan Campus. All
+          rights reserved.</span
+        ><b>CTU Document Tracking System</b>
+      </footer>
+    </div>
+    <div id="toast" class="toast"></div>
+    <script>
+      function toggleProfile(e) {
+        e.stopPropagation();
+        document.getElementById("profileDropdown").classList.toggle("show");
+      }
+      document.addEventListener("click", () => {
+        const d = document.getElementById("profileDropdown");
+        if (d) d.classList.remove("show");
+      });
+      function showToast(m, e) {
+        const t = document.getElementById("toast");
+        t.textContent = m;
+        t.className = "toast show " + (e ? "error" : "success");
+        setTimeout(() => {
+          t.className = "toast";
+        }, 4000);
+      }
+      if (localStorage.getItem("ctu_theme") === "dark")
+        document.body.classList.add("dark-mode");
+      var savedName = localStorage.getItem("ctu_admin_name");
+      var savedEmail = localStorage.getItem("ctu_admin_email");
+      var savedAvatar = localStorage.getItem("ctu_admin_avatar");
+      function syncView(n, e) {
+        document.getElementById("fullName").value = n;
+        document.getElementById("email").value = e;
+        document.getElementById("topbarName").textContent = n;
+        document.getElementById("profileHeaderName").textContent = n;
+        document.getElementById("profileHeaderEmail").textContent =
+          e + " • MIS Office";
+        document.getElementById("viewName").textContent = n;
+        document.getElementById("viewEmail").textContent = e;
+      }
+      if (savedName && savedEmail) syncView(savedName, savedEmail);
+      if (savedAvatar) {
+        document.getElementById("profileAvatar").src = savedAvatar;
+        document.getElementById("topbarAvatarImg").src = savedAvatar;
+      }
+      document
+        .getElementById("avatarInput")
+        .addEventListener("change", function () {
+          var f = this.files[0];
+          if (!f) return;
+          var r = new FileReader();
+          r.onload = function (e) {
+            document.getElementById("profileAvatar").src = e.target.result;
+            document.getElementById("topbarAvatarImg").src = e.target.result;
+            localStorage.setItem("ctu_admin_avatar", e.target.result);
+            showToast("Profile photo updated.");
+          };
+          r.readAsDataURL(f);
+        });
+      document
+        .getElementById("profileForm")
+        .addEventListener("submit", function (e) {
+          e.preventDefault();
+          var n = document.getElementById("fullName").value.trim();
+          var em = document.getElementById("email").value.trim();
+          if (!n || !em) {
+            showToast("Please fill Full Name and Email.", true);
+            return;
+          }
+          localStorage.setItem("ctu_admin_name", n);
+          localStorage.setItem("ctu_admin_email", em);
+          syncView(n, em);
+          showToast("Profile updated successfully.");
+        });
+    </script>
+    <script src="../assets/js/notifications.js"></script>
+  </body>
+</html>

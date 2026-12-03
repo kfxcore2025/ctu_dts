@@ -1,0 +1,764 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>CTU DTS | History</title>
+    <link
+      href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700;800;900&display=swap"
+      rel="stylesheet"
+    />
+    <link
+      rel="stylesheet"
+      href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css"
+    />
+    <link rel="stylesheet" href="../assets/css/administrator.css" />
+  </head>
+  <body>
+    <aside class="sidebar">
+      <div class="sidebar-logo">
+        <img src="../assets/img/system-logo.jpg" alt="CTU Logo" />
+        <h2>CTU</h2>
+        <p>Document<br />Tracking System</p>
+        <span>MIS Office — Administrator</span>
+      </div>
+      <nav class="sidebar-nav">
+        <a href="dashboard_admin.html"
+          ><i class="bi bi-ui-checks-grid"></i> Dashboard</a
+        >
+        <a href="receive.html"><i class="bi bi-check-circle"></i> Receive</a>
+        <a href="add_document.html"
+          ><i class="bi bi-file-earmark-plus-fill"></i> Submit Document</a
+        >
+        <a href="routing.html"><i class="bi bi-sign-turn-left"></i> Routing</a>
+        <a href="history.html" class="active"
+          ><i class="bi bi-clock-history"></i> History</a
+        >
+        <a href="reports.html"><i class="bi bi-bar-chart-fill"></i> Reports</a>
+        <a href="users.html"><i class="bi bi-people-fill"></i> Users</a>
+        <a href="offices.html"
+          ><i class="bi bi-bank"></i> Offices / Departments</a
+        >
+      </nav>
+      <div class="sidebar-campus">
+        <img src="../assets/img/campus.jpg" alt="CTU Campus" />
+      </div>
+    </aside>
+
+    <div class="main">
+      <header class="topbar">
+        <div class="topbar-left">
+          <img src="../assets/img/logo.png" alt="CTU Logo" /><b
+            >Cebu Technological University — Daanbantayan Campus</b
+          >
+        </div>
+        <div class="topbar-right">
+          <div class="bell" id="notifBell">
+            <i class="bi bi-bell"></i
+            ><span id="notifCount" class="hidden-badge">0</span>
+            <div class="notif-dropdown" id="notifDropdown">
+              <div class="notif-dropdown-head">
+                <b><i class="bi bi-bell-fill"></i> Notifications</b
+                ><button
+                  type="button"
+                  class="notif-sound-btn"
+                  id="notifSoundBtn"
+                >
+                  <i class="bi bi-volume-mute-fill"></i> Sound Off
+                </button>
+              </div>
+              <div id="notifList">
+                <div class="notif-item empty">Loading notifications...</div>
+              </div>
+              <a class="notif-dropdown-foot" href="receive.html"
+                >View All Notifications</a
+              >
+            </div>
+          </div>
+          <div class="profile" onclick="toggleProfile(event)">
+            <img
+              src="../assets/img/system-logo.jpg"
+              id="topbarAvatarImg"
+              alt="Admin"
+            />
+            <div class="profile-text">
+              <b id="topbarName">MIS Administrator</b
+              ><span>MIS Office • Administrator</span>
+            </div>
+            <i class="bi bi-chevron-down"></i>
+            <div class="profile-dropdown" id="profileDropdown">
+              <a href="profile.html"
+                ><i class="bi bi-person-circle"></i> My Profile</a
+              ><a href="settings.html"
+                ><i class="bi bi-gear-wide-connected"></i> Settings</a
+              ><a href="change_password.html"
+                ><i class="bi bi-key-fill"></i> Change Password</a
+              ><a href="../logout.php" class="logout-link"
+                ><i class="bi bi-box-arrow-right"></i> Logout</a
+              >
+            </div>
+          </div>
+        </div>
+      </header>
+
+      <div class="reports-hero">
+        <div>
+          <span class="reports-tag"
+            ><i class="bi bi-clock-history"></i> AUDIT TRAIL</span
+          >
+          <h2>History</h2>
+          <p>
+            Complete record of every action on every document. Nothing is
+            deleted.
+          </p>
+        </div>
+        <div class="reports-hero-actions">
+          <button class="btn-ghost" type="button" onclick="exportCSV()">
+            <i class="bi bi-file-earmark-spreadsheet"></i> Download CSV
+          </button>
+          <button class="btn-primary" type="button" onclick="window.print()">
+            <i class="bi bi-printer"></i> Print History
+          </button>
+        </div>
+      </div>
+
+      <div class="routing-stats">
+        <div class="routing-stat">
+          <b id="hTotal">0</b><span>Total Actions</span
+          ><small>All history records</small>
+        </div>
+        <div class="routing-stat blue">
+          <b id="hToday">0</b><span>Today</span><small>Actions today</small>
+        </div>
+        <div class="routing-stat gold">
+          <b id="hWeek">0</b><span>This Week</span><small>Last 7 days</small>
+        </div>
+        <div class="routing-stat">
+          <b id="hDocs">0</b><span>Documents</span><small>With history</small>
+        </div>
+      </div>
+
+      <div class="reports-card reports-table-card">
+        <div class="history-toolbar">
+          <div class="routing-chips">
+            <button
+              class="routing-chip active"
+              type="button"
+              data-action="all"
+              onclick="setAction(this)"
+            >
+              All
+            </button>
+            <button
+              class="routing-chip"
+              type="button"
+              data-action="submitted"
+              onclick="setAction(this)"
+            >
+              Submitted
+            </button>
+            <button
+              class="routing-chip"
+              type="button"
+              data-action="received"
+              onclick="setAction(this)"
+            >
+              Received
+            </button>
+            <button
+              class="routing-chip"
+              type="button"
+              data-action="forwarded"
+              onclick="setAction(this)"
+            >
+              Forwarded
+            </button>
+            <button
+              class="routing-chip"
+              type="button"
+              data-action="returned"
+              onclick="setAction(this)"
+            >
+              Returned
+            </button>
+          </div>
+          <div class="history-view-toggle">
+            <button
+              class="view-toggle-btn active"
+              type="button"
+              id="btnTable"
+              onclick="setView('table')"
+            >
+              <i class="bi bi-list-ul"></i> Table
+            </button>
+            <button
+              class="view-toggle-btn"
+              type="button"
+              id="btnTimeline"
+              onclick="setView('timeline')"
+            >
+              <i class="bi bi-clock-history"></i> Timeline
+            </button>
+          </div>
+        </div>
+        <div class="history-toolbar2">
+          <div class="routing-search">
+            <i class="bi bi-search"></i
+            ><input
+              type="text"
+              id="searchInput"
+              placeholder="Search tracking code, document, office..."
+              oninput="render()"
+            />
+          </div>
+          <input type="date" id="dateFrom" onchange="render()" />
+          <span style="font-size: 13px; color: #888">to</span>
+          <input type="date" id="dateTo" onchange="render()" />
+          <button class="btn-ghost" type="button" onclick="clearFilters()">
+            Clear
+          </button>
+          <select id="sortSelect" onchange="render()">
+            <option value="newest">Newest First</option>
+            <option value="oldest">Oldest First</option>
+          </select>
+        </div>
+
+        <!-- TABLE VIEW -->
+        <div id="tableView">
+          <div class="routing-table-wrap">
+            <table class="route-table">
+              <thead>
+                <tr>
+                  <th>Date & Time</th>
+                  <th>Tracking Code</th>
+                  <th>Document</th>
+                  <th>Action</th>
+                  <th>From → To</th>
+                  <th>By</th>
+                  <th>Note</th>
+                </tr>
+              </thead>
+              <tbody id="historyBody">
+                <tr>
+                  <td colspan="7" class="empty">Loading history...</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+        <!-- TIMELINE VIEW -->
+        <div id="timelineView" class="hidden">
+          <div id="timelineList" class="history-timeline"></div>
+        </div>
+
+        <div class="table-footer">
+          <span id="historyCount">Showing 0 records</span
+          ><span>Administrator only — audit trail</span>
+        </div>
+      </div>
+
+      <footer>
+        <span
+          >© 2026 Cebu Technological University — Daanbantayan Campus. All
+          rights reserved.</span
+        ><b>CTU Document Tracking System</b>
+      </footer>
+    </div>
+
+    <!-- DETAIL MODAL -->
+    <div class="modal hidden" id="detailModal">
+      <div class="modal-box">
+        <div class="modal-head">
+          <b><i class="bi bi-clock-history"></i> History Detail</b
+          ><button
+            class="modal-close"
+            type="button"
+            onclick="closeModal('detailModal')"
+          >
+            ×
+          </button>
+        </div>
+        <div id="detailContent"></div>
+        <div class="modal-actions">
+          <button
+            type="button"
+            class="btn-ghost"
+            onclick="closeModal('detailModal')"
+          >
+            Close</button
+          ><button type="button" class="btn-primary" onclick="goToRouting()">
+            View in Routing
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <div id="toast" class="toast"></div>
+    <script src="../assets/js/notifications.js"></script>
+    <script>
+      if (localStorage.getItem("ctu_theme") === "dark")
+        document.body.classList.add("dark-mode");
+      var savedName =
+        localStorage.getItem("ctu_admin_name") || "MIS Administrator";
+      var savedAvatar = localStorage.getItem("ctu_admin_avatar");
+      document.getElementById("topbarName").textContent = savedName;
+      if (savedAvatar)
+        document.getElementById("topbarAvatarImg").src = savedAvatar;
+      function toggleProfile(e) {
+        e.stopPropagation();
+        document.getElementById("profileDropdown").classList.toggle("show");
+      }
+      document.addEventListener("click", function () {
+        var d = document.getElementById("profileDropdown");
+        if (d) d.classList.remove("show");
+        var n = document.getElementById("notifDropdown");
+        if (n) n.classList.remove("show");
+      });
+      function showToast(m, isErr) {
+        var t = document.getElementById("toast");
+        t.textContent = m;
+        t.className = "toast show " + (isErr ? "error" : "success");
+        setTimeout(function () {
+          t.className = "toast";
+        }, 4000);
+      }
+      function esc(s) {
+        var d = document.createElement("div");
+        d.textContent = s || "";
+        return d.innerHTML;
+      }
+      function fmtDateTime(raw) {
+        if (!raw) return "—";
+        var d = new Date(String(raw).replace(" ", "T"));
+        if (isNaN(d)) return String(raw);
+        return d.toLocaleString("en", {
+          month: "short",
+          day: "numeric",
+          year: "numeric",
+          hour: "numeric",
+          minute: "2-digit",
+        });
+      }
+      function fmtDateOnly(raw) {
+        if (!raw) return "—";
+        var d = new Date(String(raw).replace(" ", "T"));
+        if (isNaN(d)) return String(raw);
+        return d.toLocaleDateString("en", {
+          month: "short",
+          day: "numeric",
+          year: "numeric",
+        });
+      }
+
+      var allHistory = [],
+        currentAction = "all",
+        currentView = "table",
+        selectedCode = "";
+
+      function actionOf(h) {
+        var a = (h.action || h.status || h.type || "").toLowerCase();
+        if (a.indexOf("receiv") !== -1) return "received";
+        if (a.indexOf("forward") !== -1) return "forwarded";
+        if (a.indexOf("return") !== -1) return "returned";
+        if (a.indexOf("submit") !== -1 || a.indexOf("creat") !== -1)
+          return "submitted";
+        return a || "submitted";
+      }
+      function actionIcon(a) {
+        if (a === "received") return "bi-check-circle-fill";
+        if (a === "forwarded") return "bi-send-fill";
+        if (a === "returned") return "bi-arrow-counterclockwise";
+        return "bi-file-earmark-plus-fill";
+      }
+      function actionPill(a) {
+        if (a === "received") return "received";
+        if (a === "returned") return "returned";
+        if (a === "forwarded") return "transit";
+        return "pending";
+      }
+      function actionLabel(a) {
+        return a.charAt(0).toUpperCase() + a.slice(1);
+      }
+
+      async function loadHistory() {
+        try {
+          // Try history table first, fallback to documents
+          var res = await fetch("../get_history.php");
+          var data = await res.json();
+          var list = Array.isArray(data)
+            ? data
+            : data.data || data.history || data.documents || [];
+          if (list.length && (list[0].action || list[0].type)) {
+            allHistory = list.map(function (h, i) {
+              return {
+                id: h.id || i + 1,
+                tracking_code: h.tracking_code || h.code || "",
+                document_name: h.document_name || "",
+                action: actionOf(h),
+                from_office: h.from_office || "",
+                to_office: h.to_office || "",
+                by: h.by || h.performed_by || h.user_name || h.actor || "—",
+                note: h.note || h.routing_note || h.remark || "",
+                created_at: h.created_at || h.date || h.timestamp || "",
+              };
+            });
+          } else {
+            // Fallback: gawa ng history mula sa documents — at least may makita ka kahit walang history table pa
+            var docs = list;
+            allHistory = [];
+            docs.forEach(function (d) {
+              allHistory.push({
+                id: allHistory.length + 1,
+                tracking_code: d.tracking_code,
+                document_name: d.document_name,
+                action: "submitted",
+                from_office: d.from_office || d.originated_office || "",
+                to_office: d.to_office || "",
+                by: d.submitted_by || d.assigned_to || "—",
+                note: d.description || "",
+                created_at: d.created_at || d.date_submitted || "",
+              });
+              if ((d.status || "").toLowerCase() === "received")
+                allHistory.push({
+                  id: allHistory.length + 1,
+                  tracking_code: d.tracking_code,
+                  document_name: d.document_name,
+                  action: "received",
+                  from_office: d.from_office || "",
+                  to_office: d.to_office || "",
+                  by: d.received_by || "—",
+                  note: "Document received",
+                  created_at: d.updated_at || d.created_at || "",
+                });
+              if ((d.status || "").toLowerCase() === "forwarded")
+                allHistory.push({
+                  id: allHistory.length + 1,
+                  tracking_code: d.tracking_code,
+                  document_name: d.document_name,
+                  action: "forwarded",
+                  from_office: d.from_office || "",
+                  to_office: d.to_office || "",
+                  by: d.forwarded_by || "—",
+                  note: d.routing_note || "",
+                  created_at: d.updated_at || d.created_at || "",
+                });
+              if ((d.status || "").toLowerCase() === "returned")
+                allHistory.push({
+                  id: allHistory.length + 1,
+                  tracking_code: d.tracking_code,
+                  document_name: d.document_name,
+                  action: "returned",
+                  from_office: d.from_office || "",
+                  to_office: d.to_office || "",
+                  by: d.returned_by || "—",
+                  note: d.routing_note || "",
+                  created_at: d.updated_at || d.created_at || "",
+                });
+            });
+          }
+          updateCounters();
+          render();
+        } catch (e) {
+          document.getElementById("historyBody").innerHTML =
+            '<tr><td colspan="7" class="empty">Cannot connect to server. Check XAMPP Apache/MySQL.</td></tr>';
+        }
+      }
+      function updateCounters() {
+        var total = allHistory.length;
+        var today = new Date();
+        today.setHours(0, 0, 0, 0);
+        var week = new Date(today);
+        week.setDate(week.getDate() - 7);
+        var todayCount = allHistory.filter(function (h) {
+          var d = new Date(String(h.created_at || "").replace(" ", "T"));
+          return !isNaN(d) && d >= today;
+        }).length;
+        var weekCount = allHistory.filter(function (h) {
+          var d = new Date(String(h.created_at || "").replace(" ", "T"));
+          return !isNaN(d) && d >= week;
+        }).length;
+        var docs = {};
+        allHistory.forEach(function (h) {
+          docs[h.tracking_code] = 1;
+        });
+        document.getElementById("hTotal").textContent = total;
+        document.getElementById("hToday").textContent = todayCount;
+        document.getElementById("hWeek").textContent = weekCount;
+        document.getElementById("hDocs").textContent = Object.keys(docs).length;
+      }
+      function setAction(btn) {
+        document
+          .querySelectorAll(".history-toolbar .routing-chip")
+          .forEach(function (b) {
+            b.classList.remove("active");
+          });
+        btn.classList.add("active");
+        currentAction = btn.getAttribute("data-action");
+        render();
+      }
+      function setView(v) {
+        currentView = v;
+        document
+          .getElementById("btnTable")
+          .classList.toggle("active", v === "table");
+        document
+          .getElementById("btnTimeline")
+          .classList.toggle("active", v === "timeline");
+        document
+          .getElementById("tableView")
+          .classList.toggle("hidden", v !== "table");
+        document
+          .getElementById("timelineView")
+          .classList.toggle("hidden", v !== "timeline");
+        render();
+      }
+      function clearFilters() {
+        document.getElementById("searchInput").value = "";
+        document.getElementById("dateFrom").value = "";
+        document.getElementById("dateTo").value = "";
+        document.getElementById("sortSelect").value = "newest";
+        render();
+      }
+      function filtered() {
+        var q = document
+          .getElementById("searchInput")
+          .value.trim()
+          .toLowerCase();
+        var from = document.getElementById("dateFrom").value;
+        var to = document.getElementById("dateTo").value;
+        var sort = document.getElementById("sortSelect").value;
+        var list = allHistory.filter(function (h) {
+          if (currentAction !== "all" && h.action !== currentAction)
+            return false;
+          if (q) {
+            var hay = (
+              (h.tracking_code || "") +
+              " " +
+              (h.document_name || "") +
+              " " +
+              (h.from_office || "") +
+              " " +
+              (h.to_office || "") +
+              " " +
+              (h.by || "")
+            ).toLowerCase();
+            if (hay.indexOf(q) === -1) return false;
+          }
+          if (from || to) {
+            var d = new Date(String(h.created_at || "").replace(" ", "T"));
+            if (isNaN(d)) return false;
+            if (from && d < new Date(from + "T00:00:00")) return false;
+            if (to && d > new Date(to + "T23:59:59")) return false;
+          }
+          return true;
+        });
+        list.sort(function (a, b) {
+          var da = new Date(a.created_at || 0),
+            db = new Date(b.created_at || 0);
+          return sort === "oldest" ? da - db : db - da;
+        });
+        return list;
+      }
+      function render() {
+        var list = filtered();
+        document.getElementById("historyCount").textContent =
+          "Showing " + list.length + " records";
+        // TABLE
+        var body = document.getElementById("historyBody");
+        if (!list.length)
+          body.innerHTML =
+            '<tr><td colspan="7"><div class="route-empty-box"><b>No history found</b><span>Try changing your filter or search.</span></div></td></tr>';
+        else
+          body.innerHTML = list
+            .map(function (h) {
+              return (
+                '<tr class="click-row" onclick="openDetail(\'' +
+                esc(h.tracking_code) +
+                "'," +
+                h.id +
+                ')"><td>' +
+                fmtDateTime(h.created_at) +
+                '</td><td><b style="color:#5a1111">' +
+                esc(h.tracking_code) +
+                "</b></td><td>" +
+                esc(h.document_name || "—") +
+                '</td><td><span class="pill ' +
+                actionPill(h.action) +
+                '">' +
+                actionLabel(h.action) +
+                "</span></td><td>" +
+                esc(h.from_office || "—") +
+                " &gt; " +
+                esc(h.to_office || "—") +
+                "</td><td>" +
+                esc(h.by || "—") +
+                "</td><td>" +
+                esc((h.note || "—").substring(0, 40)) +
+                "</td></tr>"
+              );
+            })
+            .join("");
+        // TIMELINE - group by date
+        var groups = {};
+        list.forEach(function (h) {
+          var k = fmtDateOnly(h.created_at);
+          if (!groups[k]) groups[k] = [];
+          groups[k].push(h);
+        });
+        var tl = document.getElementById("timelineList");
+        var keys = Object.keys(groups);
+        if (!keys.length)
+          tl.innerHTML = '<div class="empty">No history found.</div>';
+        else
+          tl.innerHTML = keys
+            .map(function (k) {
+              return (
+                '<div class="history-date"><b>' +
+                k +
+                "</b><span>" +
+                groups[k].length +
+                " action(s)</span></div>" +
+                groups[k]
+                  .map(function (h) {
+                    return (
+                      '<div class="history-timeline-item" onclick="openDetail(\'' +
+                      esc(h.tracking_code) +
+                      "'," +
+                      h.id +
+                      ')"><div class="history-timeline-dot ' +
+                      actionPill(h.action) +
+                      '"><i class="bi ' +
+                      actionIcon(h.action) +
+                      '"></i></div><div class="history-timeline-content"><div class="history-timeline-top"><b>' +
+                      esc(h.tracking_code) +
+                      "</b><span>" +
+                      fmtDateTime(h.created_at) +
+                      "</span></div><p>" +
+                      esc(h.document_name || "—") +
+                      " — " +
+                      actionLabel(h.action) +
+                      " by " +
+                      esc(h.by || "—") +
+                      "</p><small>" +
+                      esc(h.from_office || "—") +
+                      " &gt; " +
+                      esc(h.to_office || "—") +
+                      (h.note ? " • " + esc(h.note) : "") +
+                      "</small></div></div>"
+                    );
+                  })
+                  .join("")
+              );
+            })
+            .join("");
+      }
+      function closeModal(id) {
+        document.getElementById(id).classList.add("hidden");
+      }
+      function openDetail(code, id) {
+        var h = allHistory.find(function (x) {
+          return x.id === id;
+        });
+        if (!h) return;
+        selectedCode = code;
+        // Buong kwento nung document na yun
+        var same = allHistory
+          .filter(function (x) {
+            return x.tracking_code === code;
+          })
+          .sort(function (a, b) {
+            return new Date(a.created_at || 0) - new Date(b.created_at || 0);
+          });
+        document.getElementById("detailContent").innerHTML =
+          '<div class="detail-grid"><div><span>Tracking Code</span><b>' +
+          esc(h.tracking_code) +
+          "</b></div><div><span>Document</span><b>" +
+          esc(h.document_name || "—") +
+          "</b></div><div><span>Action</span><b>" +
+          actionLabel(h.action) +
+          "</b></div><div><span>By</span><b>" +
+          esc(h.by || "—") +
+          "</b></div><div><span>From → To</span><b>" +
+          esc(h.from_office || "—") +
+          " &gt; " +
+          esc(h.to_office || "—") +
+          "</b></div><div><span>Date & Time</span><b>" +
+          fmtDateTime(h.created_at) +
+          "</b></div></div>" +
+          '<div class="detail-block"><span>Note</span><p>' +
+          esc(h.note || "—") +
+          "</p></div>" +
+          '<div class="history-detail-timeline"><b>Full Journey of ' +
+          esc(code) +
+          "</b>" +
+          same
+            .map(function (s) {
+              return (
+                '<div class="timeline-item"><b>' +
+                actionLabel(s.action) +
+                " — " +
+                esc(s.by || "—") +
+                "</b><span>" +
+                fmtDateTime(s.created_at) +
+                " • " +
+                esc(s.from_office || "—") +
+                " &gt; " +
+                esc(s.to_office || "—") +
+                (s.note ? " • " + esc(s.note) : "") +
+                "</span></div>"
+              );
+            })
+            .join("") +
+          "</div>";
+        document.getElementById("detailModal").classList.remove("hidden");
+      }
+      function goToRouting() {
+        window.location.href = "routing.html";
+      }
+      function exportCSV() {
+        var list = filtered();
+        var rows = [
+          [
+            "Date & Time",
+            "Tracking Code",
+            "Document",
+            "Action",
+            "From Office",
+            "To Office",
+            "By",
+            "Note",
+          ],
+        ];
+        list.forEach(function (h) {
+          rows.push([
+            h.created_at || "",
+            h.tracking_code || "",
+            h.document_name || "",
+            h.action || "",
+            h.from_office || "",
+            h.to_office || "",
+            h.by || "",
+            h.note || "",
+          ]);
+        });
+        var csv = rows
+          .map(function (r) {
+            return r
+              .map(function (c) {
+                return '"' + String(c).replace(/"/g, '""') + '"';
+              })
+              .join(",");
+          })
+          .join("\n");
+        var blob = new Blob([csv], { type: "text/csv" });
+        var a = document.createElement("a");
+        a.href = URL.createObjectURL(blob);
+        a.download = "CTU-DTS-History.csv";
+        a.click();
+        showToast("History downloaded.");
+      }
+      loadHistory();
+    </script>
+  </body>
+</html>

@@ -1,0 +1,468 @@
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+  font-family: "Poppins", sans-serif;
+}
+
+@property --angle {
+  syntax: "<angle>";
+  initial-value: 0deg;
+  inherits: false;
+}
+
+body {
+  min-height: 100vh;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 20px;
+  position: relative;
+  overflow-x: hidden;
+}
+
+body::before {
+  content: "";
+  position: fixed;
+  inset: 0;
+  background: url("../img/campus.jpg") center / cover no-repeat;
+  filter: blur(4px) brightness(0.85);
+  transform: scale(1.05);
+  z-index: -2;
+}
+
+body::after {
+  content: "";
+  position: fixed;
+  inset: 0;
+  background: rgba(0, 0, 0, 0.25);
+  z-index: -1;
+}
+
+.corner {
+  position: fixed;
+  width: 350px;
+  height: 350px;
+  z-index: 0;
+  pointer-events: none;
+}
+
+.corner-tl {
+  top: -110px;
+  left: -110px;
+  background: #5a1111;
+  border-radius: 50%;
+  box-shadow:
+    0 0 0 10px #d4a017,
+    0 0 0 18px rgba(90, 17, 17, 0.9);
+  animation: cornerFloat 5s ease-in-out infinite;
+}
+
+.corner-br {
+  bottom: -120px;
+  right: -120px;
+  background: #5a1111;
+  border-radius: 50%;
+  box-shadow:
+    0 0 0 10px #d4a017,
+    0 0 0 18px rgba(90, 17, 17, 0.9);
+  animation: cornerFloat 5s ease-in-out infinite reverse;
+}
+
+@keyframes cornerFloat {
+  0%, 100% { transform: translateY(0) scale(1); }
+  50% { transform: translateY(10px) scale(1.03); }
+}
+
+.tagline {
+  position: fixed;
+  top: 22px;
+  right: 28px;
+  font-size: 13px;
+  font-weight: 600;
+  color: #fff;
+  text-shadow: 0 1px 4px rgba(0, 0, 0, 0.5);
+  z-index: 5;
+}
+
+/* Card - BORDER LIGHT ONLY, no flashlight inside */
+.card {
+  position: relative;
+  z-index: 10;
+  width: 620px;
+  max-width: 100%;
+  background: #fff;
+  border-radius: 22px;
+  overflow: hidden;
+  box-shadow: 0 20px 50px rgba(0, 0, 0, 0.45);
+  padding: 0 38px 0;
+}
+
+.card::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: 22px;
+  padding: 2.5px;
+  background: conic-gradient(
+    from var(--angle),
+    transparent 0%,
+    transparent 70%,
+    #fdb913 82%,
+    #fff3c4 88%,
+    #fdb913 94%,
+    transparent 100%
+  );
+  -webkit-mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+  -webkit-mask-composite: xor;
+  mask-composite: exclude;
+  pointer-events: none;
+  animation: borderTrail 4s linear infinite;
+  z-index: 5;
+}
+
+@keyframes borderTrail {
+  from { --angle: 0deg; }
+  to { --angle: 360deg; }
+}
+
+.card-top {
+  height: 10px;
+  background: #5a1111;
+  margin: 0 -38px 0;
+}
+.card-top-gold {
+  height: 4px;
+  background: #fdb913;
+  margin: 0 -38px 18px;
+}
+
+.brand {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  justify-content: center;
+  margin: 8px 0 10px;
+}
+
+.logos {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-shrink: 0;
+}
+
+.ctu-logo {
+  width: 62px;
+  height: 62px;
+  object-fit: contain;
+  background: #fff;
+  border-radius: 50%;
+  padding: 3px;
+  border: 2px solid #fdb913;
+}
+
+.system-logo {
+  width: 68px;
+  height: 68px;
+  object-fit: cover;
+  background: #fff;
+  border-radius: 14px;
+  padding: 0;
+  border: 2px solid #5a1111;
+}
+
+/* Supports BOTH: terms.html uses h1 span, privacy.html used brand-text */
+.brand h1 {
+  font-size: 32px;
+  line-height: 0.9;
+  color: #4a0f0f;
+  font-weight: 800;
+}
+.brand h1 span {
+  display: block;
+  font-size: 19px;
+  line-height: 1.05;
+}
+
+.brand-text h1 {
+  font-size: 32px;
+  line-height: 0.9;
+  color: #4a0f0f;
+  font-weight: 800;
+}
+.brand-text p {
+  font-size: 19px;
+  line-height: 1.05;
+  font-weight: 800;
+  color: #4a0f0f;
+}
+
+.divider {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin: 10px 0 14px;
+  width: 100%;
+}
+
+.divider::before,
+.divider::after {
+  content: "";
+  height: 1px;
+  flex: 1;
+  background: #e8c86a;
+}
+
+.divider span {
+  white-space: nowrap;
+  text-align: center;
+  color: #8a6d1a;
+  font-size: 11px;
+  letter-spacing: 3px;
+  font-weight: 600;
+}
+
+h2 {
+  text-align: center;
+  font-size: 20px;
+  color: #111;
+}
+h2 i {
+  color: #5a1111;
+}
+.sub {
+  text-align: center;
+  font-size: 13px;
+  color: #444;
+  margin: 4px 0 18px;
+}
+
+/* Scroll area - used by BOTH pages now */
+.terms-body,
+.terms-content {
+  max-height: 380px;
+  overflow-y: auto;
+  padding-right: 8px;
+  font-size: 13px;
+  line-height: 1.6;
+  color: #333;
+}
+
+.terms-body::-webkit-scrollbar,
+.terms-content::-webkit-scrollbar {
+  width: 6px;
+}
+.terms-body::-webkit-scrollbar-thumb,
+.terms-content::-webkit-scrollbar-thumb {
+  background: #fdb913;
+  border-radius: 10px;
+}
+.terms-body::-webkit-scrollbar-track,
+.terms-content::-webkit-scrollbar-track {
+  background: #f5f5f5;
+}
+
+.terms-body h3,
+.terms-content h3 {
+  font-size: 14px;
+  color: #5a1111;
+  margin: 16px 0 6px;
+}
+
+.terms-body h3 i,
+.terms-content h3 i {
+  color: #d4a017;
+}
+
+.terms-body p,
+.terms-content p {
+  margin-bottom: 8px;
+}
+.terms-body ul,
+.terms-content ul {
+  margin: 6px 0 10px 18px;
+}
+.terms-body li,
+.terms-content li {
+  margin-bottom: 4px;
+}
+.terms-body ul ul,
+.terms-content ul ul {
+  margin-left: 18px;
+}
+
+.terms-intro {
+  margin-bottom: 8px;
+}
+
+/* Agree box - used by BOTH pages now */
+.agree-box,
+.terms-agree {
+  background: #fff8e1;
+  border: 1px solid #fdb913;
+  border-radius: 12px;
+  padding: 12px;
+  display: flex;
+  gap: 10px;
+  align-items: flex-start;
+  margin-top: 16px;
+}
+
+.agree-box i,
+.terms-agree i {
+  font-size: 22px;
+  color: #5a1111;
+  flex-shrink: 0;
+}
+.agree-box p,
+.terms-agree p {
+  margin: 0;
+  font-size: 13px;
+}
+
+.btn {
+  width: 100%;
+  padding: 13px;
+  border: none;
+  border-radius: 10px;
+  background: #5a1111;
+  color: #fff;
+  font-weight: 600;
+  font-size: 15px;
+  cursor: pointer;
+  margin-top: 16px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  text-decoration: none;
+}
+
+.btn:hover {
+  background: #6d1515;
+}
+.btn-ghost {
+  background: #fff;
+  color: #5a1111;
+  border: 1px solid #e5e5e5;
+  margin-top: 10px;
+}
+.btn-ghost:hover {
+  background: #fff5f5;
+}
+
+/* Privacy old buttons - mapped to same style */
+.terms-actions {
+  display: flex;
+  flex-direction: column;
+  margin-top: 4px;
+}
+
+.btn-terms-back,
+.btn-terms-agree {
+  width: 100%;
+  padding: 13px;
+  border-radius: 10px;
+  font-weight: 600;
+  font-size: 15px;
+  cursor: pointer;
+  margin-top: 16px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  text-decoration: none;
+}
+
+.btn-terms-back {
+  background: #5a1111;
+  color: #fff;
+}
+.btn-terms-back:hover {
+  background: #6d1515;
+}
+.btn-terms-agree {
+  background: #fff;
+  color: #5a1111;
+  border: 1px solid #e5e5e5;
+  margin-top: 10px;
+}
+.btn-terms-agree:hover {
+  background: #fff5f5;
+}
+
+.footer {
+  margin-top: 16px;
+  text-align: center;
+  font-size: 11px;
+  color: #555;
+  border-top: 1px solid #eee;
+  padding-top: 12px;
+  padding-bottom: 16px;
+}
+
+.footer a {
+  color: #5a1111;
+  font-weight: 600;
+  text-decoration: none;
+}
+.footer a:hover {
+  text-decoration: underline;
+}
+
+.footer-bottom-gold {
+  height: 4px;
+  background: #fdb913;
+  margin: 0 -38px;
+  display: block;
+}
+.footer-bottom {
+  height: 12px;
+  background: #5a1111;
+  margin: 0 -38px;
+  display: block;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+  .card::before {
+    display: none;
+  }
+}
+
+@media (max-width: 560px) {
+  .card {
+    width: 100%;
+    padding: 0 22px 0;
+  }
+  .brand h1 {
+    font-size: 26px;
+  }
+  .brand h1 span,
+  .brand-text p {
+    font-size: 17px;
+  }
+  .ctu-logo {
+    width: 50px;
+    height: 50px;
+  }
+  .system-logo {
+    width: 54px;
+    height: 54px;
+  }
+  .divider span {
+    font-size: 9px;
+    letter-spacing: 2px;
+  }
+  .corner {
+    width: 250px;
+    height: 250px;
+  }
+  .terms-body,
+  .terms-content {
+    max-height: 300px;
+  }
+}

@@ -1,0 +1,502 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>CTU Daanbantayan - Document Tracking System | Login</title>
+    <link
+      href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700;800&display=swap"
+      rel="stylesheet"
+    />
+    <link
+      rel="stylesheet"
+      href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css"
+    />
+    <link rel="stylesheet" href="../assets/css/login.css" />
+    <style>
+      /* Toast only - same bubble as signup */
+      .toast-wrap {
+        position: fixed;
+        bottom: 24px;
+        right: 24px;
+        z-index: 9999;
+        display: flex;
+        flex-direction: column;
+        gap: 10px;
+        align-items: flex-end;
+      }
+      .toast-bubble {
+        display: flex;
+        align-items: flex-start;
+        gap: 10px;
+        max-width: 380px;
+        background: #fff;
+        border-left: 5px solid #5a1111;
+        border-radius: 14px 14px 14px 4px;
+        box-shadow: 0 12px 30px rgba(0, 0, 0, 0.18);
+        padding: 13px 16px;
+        font-family: "Poppins", sans-serif;
+        font-size: 13.5px;
+        line-height: 1.5;
+        color: #333;
+        animation: toastIn 0.35s ease;
+      }
+      .toast-bubble.error {
+        border-left-color: #c0392b;
+      }
+      .toast-bubble.success {
+        border-left-color: #1e8e3e;
+      }
+      .toast-bubble .toast-icon {
+        width: 32px;
+        height: 32px;
+        flex-shrink: 0;
+        border-radius: 50%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        background: #5a1111;
+        color: #fff;
+        font-size: 16px;
+      }
+      .toast-bubble.error .toast-icon {
+        background: #c0392b;
+      }
+      .toast-bubble.success .toast-icon {
+        background: #1e8e3e;
+      }
+      .toast-bubble b {
+        display: block;
+        font-size: 13px;
+        color: #5a1111;
+        margin-bottom: 2px;
+      }
+      .toast-bubble.error b {
+        color: #c0392b;
+      }
+      .toast-bubble.success b {
+        color: #1e8e3e;
+      }
+      .toast-close {
+        background: none;
+        border: none;
+        cursor: pointer;
+        font-size: 18px;
+        color: #999;
+        line-height: 1;
+        padding: 0;
+      }
+      @keyframes toastIn {
+        from {
+          opacity: 0;
+          transform: translateY(16px) scale(0.96);
+        }
+        to {
+          opacity: 1;
+          transform: translateY(0) scale(1);
+        }
+      }
+      @keyframes toastOut {
+        to {
+          opacity: 0;
+          transform: translateY(10px);
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <div class="corner corner-tl"></div>
+    <div class="corner corner-br"></div>
+    <div class="tagline">Track. Manage. Move Forward.</div>
+
+    <div class="card">
+      <div class="card-top"></div>
+      <div class="card-top-gold"></div>
+
+      <div class="brand">
+        <div class="logos">
+          <img src="../assets/img/logo.png" alt="CTU Logo" class="ctu-logo" />
+          <img
+            src="../assets/img/system-logo.jpg"
+            alt="System Logo"
+            class="system-logo"
+          />
+        </div>
+        <div>
+          <h1>
+            CTU<span>Document<br />Tracking System</span>
+          </h1>
+        </div>
+      </div>
+
+      <div class="divider"><span>CEBU TECHNOLOGICAL UNIVERSITY</span></div>
+
+      <h2>Login to Your Account</h2>
+      <p class="sub">
+        Centralized and Automated Platform<br />Access the system to track and
+        manage documents.
+      </p>
+
+      <form id="loginForm" onsubmit="doLogin(event)">
+        <label>Email Address</label>
+        <div class="input">
+          <span class="icon"><i class="bi bi-envelope"></i></span>
+          <input
+            type="email"
+            name="email"
+            id="loginEmail"
+            placeholder="Enter your Gmail address"
+            required
+          />
+        </div>
+
+        <label>Password</label>
+        <div class="input">
+          <span class="icon"><i class="bi bi-lock-fill"></i></span>
+          <input
+            type="password"
+            name="password"
+            id="password"
+            placeholder="Password"
+            required
+          />
+          <span class="eye" onclick="togglePassword()">
+            <i class="bi bi-eye-fill" id="eyeOpen"></i>
+            <i
+              class="bi bi-eye-slash-fill"
+              id="eyeClosed"
+              style="display: none"
+            ></i>
+          </span>
+        </div>
+
+        <div class="row">
+          <label class="remember"><input type="checkbox" /> Remember Me</label>
+          <a href="#" onclick="showForgot(event)">Forgot Password?</a>
+        </div>
+
+        <button class="btn" type="submit" id="loginBtn">
+          <i class="bi bi-box-arrow-in-right"></i> &nbsp; Login
+        </button>
+      </form>
+
+      <!-- FORGOT PASSWORD - Step 1: Email -->
+      <div id="forgotStep" style="display: none; margin-top: 20px">
+        <h2 style="font-size: 20px">Forgot Password</h2>
+        <p class="sub">Enter your Gmail to receive a reset code.</p>
+        <form onsubmit="sendReset(event)">
+          <label>Email Address</label>
+          <div class="input">
+            <span class="icon"><i class="bi bi-envelope"></i></span>
+            <input
+              type="email"
+              id="forgotEmail"
+              placeholder="Enter your Gmail address"
+              required
+            />
+          </div>
+          <button class="btn" type="submit">Send Reset Code</button>
+          <button class="btn btn-ghost" type="button" onclick="backToLogin()">
+            Back to Login
+          </button>
+        </form>
+      </div>
+
+      <!-- FORGOT PASSWORD - Step 2: Code + New Password -->
+      <div id="resetStep" style="display: none; margin-top: 20px">
+        <h2 style="font-size: 20px">Reset Password</h2>
+        <p class="sub">
+          Enter the 6-digit code sent to <b id="resetEmailShow"></b>
+        </p>
+        <form onsubmit="doReset(event)">
+          <label>Reset Code</label>
+          <div class="input">
+            <span class="icon"><i class="bi bi-shield-lock-fill"></i></span>
+            <input
+              type="text"
+              id="resetCode"
+              maxlength="6"
+              placeholder="6-digit code"
+              required
+            />
+          </div>
+          <label>New Password</label>
+          <div class="input">
+            <span class="icon"><i class="bi bi-lock-fill"></i></span>
+            <input
+              type="password"
+              id="newPass"
+              placeholder="New strong password"
+              required
+            />
+          </div>
+          <label>Confirm New Password</label>
+          <div class="input">
+            <span class="icon"><i class="bi bi-lock-fill"></i></span>
+            <input
+              type="password"
+              id="newPass2"
+              placeholder="Re-enter new password"
+              required
+            />
+          </div>
+          <button class="btn" type="submit">Reset Password</button>
+          <button class="btn btn-ghost" type="button" onclick="backToLogin()">
+            Back to Login
+          </button>
+        </form>
+      </div>
+
+      <div class="or" id="orDivider">or</div>
+      <p class="signup-link" id="signupLink">
+        Don't have an account? <a href="signup.html">Sign Up</a>
+      </p>
+
+      <div class="footer">
+        © 2026 Cebu Technological University — Daanbantayan Campus<br />Document
+        Tracking System • Web-Based
+      </div>
+      <div class="footer-bottom-gold"></div>
+      <div class="footer-bottom"></div>
+    </div>
+
+    <div class="toast-wrap" id="toastWrap"></div>
+
+    <script>
+      function showToast(message, type = "error") {
+        const wrap = document.getElementById("toastWrap");
+        const bubble = document.createElement("div");
+        bubble.className = "toast-bubble " + type;
+        const title =
+          type === "success"
+            ? "Success"
+            : type === "error"
+              ? "Something went wrong"
+              : "Notice";
+        const icon =
+          type === "success"
+            ? "bi-check-circle-fill"
+            : type === "error"
+              ? "bi-exclamation-circle-fill"
+              : "bi-info-circle-fill";
+        bubble.innerHTML = `<div class="toast-icon"><i class="bi ${icon}"></i></div><div style="flex:1"><b>${title}</b><span>${message}</span></div><button class="toast-close" onclick="this.parentElement.remove()">&times;</button>`;
+        wrap.appendChild(bubble);
+        setTimeout(() => {
+          bubble.style.animation = "toastOut .3s ease forwards";
+          setTimeout(() => bubble.remove(), 300);
+        }, 4500);
+      }
+      function resetLoginBtn() {
+        const btn = document.getElementById("loginBtn");
+        btn.disabled = false;
+        btn.innerHTML = '<i class="bi bi-box-arrow-in-right"></i> &nbsp; Login';
+      }
+      function togglePassword() {
+        const pass = document.getElementById("password");
+        const open = document.getElementById("eyeOpen");
+        const closed = document.getElementById("eyeClosed");
+        if (pass.type === "password") {
+          pass.type = "text";
+          open.style.display = "none";
+          closed.style.display = "inline";
+        } else {
+          pass.type = "password";
+          open.style.display = "inline";
+          closed.style.display = "none";
+        }
+      }
+
+      // Save login info for Routing canAct() check.
+      // Routing needs these to know: (1) ikaw ba nag-submit? (2) ano office mo?
+      function saveLoginSession(data, typedEmail) {
+        const user = data.user || data.data || {};
+        const email = (user.email || data.email || typedEmail || "")
+          .toLowerCase()
+          .trim();
+        const office = (
+          user.office ||
+          user.office_department ||
+          data.office ||
+          ""
+        ).trim();
+        const role = (user.role || data.role || "").trim();
+        const name = (
+          user.full_name ||
+          user.name ||
+          data.full_name ||
+          ""
+        ).trim();
+
+        if (email) {
+          localStorage.setItem("ctu_user_email", email);
+          localStorage.setItem("user_email", email);
+          localStorage.setItem("email", email);
+        }
+        if (office) {
+          localStorage.setItem("ctu_user_office", office);
+          localStorage.setItem("user_office", office);
+        }
+        if (role) localStorage.setItem("ctu_user_role", role);
+        if (name) localStorage.setItem("ctu_user_name", name);
+      }
+
+      // Huwag palitan yung folder name. Ang totoong folder ay "Admin" at "User".
+      // Yung "Administrator" ay label lang sa loob ng system, hindi folder name.
+      function normalizeRedirect(path) {
+        if (!path) return "";
+        return String(path).trim();
+      }
+
+      async function doLogin(e) {
+        e.preventDefault();
+        const form = document.getElementById("loginForm");
+        const fd = new FormData(form);
+        const typedEmail = document.getElementById("loginEmail").value.trim();
+        const btn = document.getElementById("loginBtn");
+        btn.disabled = true;
+        btn.innerHTML = "Logging in...";
+        try {
+          const res = await fetch("../login.php", { method: "POST", body: fd });
+          const txt = await res.text();
+          let data;
+          try {
+            data = JSON.parse(txt);
+          } catch {
+            showToast("Server error. Please try again.", "error");
+            resetLoginBtn();
+            return;
+          }
+          if (!data.success) {
+            showToast(data.message || "Invalid email or password.", "error");
+            resetLoginBtn();
+            return;
+          }
+
+          // Save session BEFORE redirect - kailangan to ng Routing
+          saveLoginSession(data, typedEmail);
+
+          showToast("Login successful. Redirecting...", "success");
+
+          // Role-based redirect - role ang masusunod, hindi yung data.redirect lang.
+          // Binabasa natin lahat ng posibleng lugar: data.role, data.user.role, data.data.role
+          const role =
+            (data.user && data.user.role) ||
+            data.role ||
+            (data.data && data.data.role) ||
+            "";
+
+          setTimeout(() => {
+            // Administrator -> Administrator dashboard
+            // Folder name ay "Admin" pa rin, pero role ay "Administrator"
+            if (role === "Administrator") {
+              window.location.href = "../Admin/dashboard_admin.html";
+              return;
+            }
+            // Regular user -> User dashboard (mamaya na natin gagawin)
+            if (role === "User") {
+              window.location.href = "../User/dashboard_user.html";
+              return;
+            }
+            // Fallback: kung walang role na bumalik, gamitin yung redirect ni login.php
+            if (data.redirect) {
+              window.location.href = normalizeRedirect(data.redirect);
+              return;
+            }
+            // Last fallback
+            window.location.href = "../Admin/dashboard_admin.html";
+          }, 600);
+        } catch (err) {
+          showToast(
+            "Cannot connect to server. Please check if XAMPP is running.",
+            "error",
+          );
+          resetLoginBtn();
+        }
+      }
+
+      function showForgot(e) {
+        e.preventDefault();
+        document.getElementById("loginForm").style.display = "none";
+        document.getElementById("forgotStep").style.display = "block";
+        document.getElementById("resetStep").style.display = "none";
+        document.getElementById("orDivider").style.display = "none";
+        document.getElementById("signupLink").style.display = "none";
+      }
+      function backToLogin() {
+        document.getElementById("loginForm").style.display = "block";
+        document.getElementById("forgotStep").style.display = "none";
+        document.getElementById("resetStep").style.display = "none";
+        document.getElementById("orDivider").style.display = "block";
+        document.getElementById("signupLink").style.display = "block";
+      }
+      async function sendReset(e) {
+        e.preventDefault();
+        const email = document.getElementById("forgotEmail").value.trim();
+        if (!email.endsWith("@gmail.com")) {
+          showToast("Please use a Gmail address.", "error");
+          return;
+        }
+        const fd = new FormData();
+        fd.append("email", email);
+        fd.append("action", "send");
+        try {
+          const res = await fetch("../forgot.php", {
+            method: "POST",
+            body: fd,
+          });
+          const data = await res.json();
+          showToast(data.message, data.success ? "success" : "error");
+          if (data.success) {
+            document.getElementById("resetEmailShow").textContent = email;
+            document.getElementById("forgotStep").style.display = "none";
+            document.getElementById("resetStep").style.display = "block";
+          }
+        } catch (err) {
+          showToast(
+            "Cannot connect to server. Please check if XAMPP is running.",
+            "error",
+          );
+        }
+      }
+      async function doReset(e) {
+        e.preventDefault();
+        const email = document.getElementById("forgotEmail").value.trim();
+        const code = document.getElementById("resetCode").value.trim();
+        const p1 = document.getElementById("newPass").value;
+        const p2 = document.getElementById("newPass2").value;
+        if (p1 !== p2) {
+          showToast("Passwords do not match.", "error");
+          return;
+        }
+        if (
+          !/^(?=.*[a-z])(?=.*[A-Z])(?=.*\d)(?=.*[^A-Za-z0-9]).{8,}$/.test(p1)
+        ) {
+          showToast(
+            "Password must be 8+ characters with uppercase, lowercase, number and symbol.",
+            "error",
+          );
+          return;
+        }
+        const fd = new FormData();
+        fd.append("email", email);
+        fd.append("code", code);
+        fd.append("new_password", p1);
+        fd.append("action", "reset");
+        try {
+          const res = await fetch("../forgot.php", {
+            method: "POST",
+            body: fd,
+          });
+          const data = await res.json();
+          showToast(data.message, data.success ? "success" : "error");
+          if (data.success) backToLogin();
+        } catch (err) {
+          showToast(
+            "Cannot connect to server. Please check if XAMPP is running.",
+            "error",
+          );
+        }
+      }
+    </script>
+  </body>
+</html>

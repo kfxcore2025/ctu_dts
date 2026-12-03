@@ -1,0 +1,104 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>CTU DTS | Track Document</title>
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700;800;900&display=swap" rel="stylesheet" />
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" />
+<link rel="stylesheet" href="../assets/css/user.css" />
+</head>
+<body>
+<aside class="sidebar">
+  <div class="sidebar-logo"><img src="../assets/img/system-logo.jpg" alt="CTU Logo" /><h2>CTU</h2><p>Document<br />Tracking System</p><span id="sidebarOffice">User</span></div>
+  <nav class="sidebar-nav">
+    <a href="dashboard_user.html"><i class="bi bi-ui-checks-grid"></i> Dashboard</a>
+    <a href="submit_user.html"><i class="bi bi-file-earmark-plus-fill"></i> Submit Document</a>
+    <a href="my_documents.html"><i class="bi bi-folder-fill"></i> My Documents</a>
+    <a href="receive_user.html"><i class="bi bi-check-circle"></i> Receive</a>
+    <a href="history_user.html"><i class="bi bi-clock-history"></i> History</a>
+    <a href="track.html" class="active"><i class="bi bi-qr-code-scan"></i> Track Document</a>
+  </nav>
+  <div class="sidebar-campus"><img src="../assets/img/campus.jpg" alt="CTU Campus" /></div>
+</aside>
+<div class="main">
+  <header class="topbar">
+    <div class="topbar-left"><img src="../assets/img/logo.png" alt="CTU Logo" /><b>Cebu Technological University — Daanbantayan Campus</b></div>
+    <div class="topbar-right"><div class="profile" onclick="toggleProfile(event)"><img src="../assets/img/system-logo.jpg" id="topbarAvatarImg" alt="User" /><div class="profile-text"><b id="topbarName">User</b><span id="topbarOffice">Office • User</span></div><i class="bi bi-chevron-down"></i><div class="profile-dropdown" id="profileDropdown"><a href="profile_user.html"><i class="bi bi-person-circle"></i> My Profile</a><a href="settings_user.html"><i class="bi bi-gear-wide-connected"></i> Settings</a><a href="change_password_user.html"><i class="bi bi-key-fill"></i> Change Password</a><a href="../logout.php" class="logout-link"><i class="bi bi-box-arrow-right"></i> Logout</a></div></div></div>
+  </header>
+  <div class="reports-hero"><div><span class="reports-tag"><i class="bi bi-qr-code-scan"></i> TRACK DOCUMENT</span><h2>Track Document</h2><p>Enter a tracking code or scan the QR code on the routing slip.</p></div></div>
+  <div class="reports-card reports-table-card"><div class="history-toolbar2"><div class="routing-search" style="flex:1"><i class="bi bi-search"></i><input type="text" id="codeInput" placeholder="e.g. DOC-ACCOUNTING-0000001" /></div><button class="btn-primary" type="button" onclick="trackCode()"><i class="bi bi-search"></i> Track</button><button class="btn-ghost" type="button" onclick="openScan()"><i class="bi bi-qr-code-scan"></i> Scan QR</button></div><div id="trackResult"><div class="empty" style="padding:30px;text-align:center">Enter a tracking code to see the document journey.</div></div></div>
+  <footer><span>© 2026 Cebu Technological University — Daanbantayan Campus. All rights reserved.</span><b>CTU Document Tracking System</b></footer>
+</div>
+<div class="modal hidden" id="scanModal"><div class="modal-box"><div class="modal-head"><b><i class="bi bi-qr-code-scan"></i> Scan QR Code</b><button class="modal-close" type="button" onclick="closeScan()">×</button></div><video id="scanVideo" style="width:100%;border-radius:12px;background:#000" autoplay playsinline></video><p style="font-size:13px;color:#666;text-align:center;margin-top:10px">Point your camera at the QR code on the routing slip.</p><div class="modal-actions"><button type="button" class="btn-ghost" onclick="closeScan()">Cancel</button></div></div></div>
+<div id="toast" class="toast"></div>
+<script src="https://cdn.jsdelivr.net/npm/jsqr@1.4.0/dist/jsQR.min.js"></script>
+<script src="../assets/js/notifications.js"></script>
+<script>
+if (localStorage.getItem("ctu_theme") === "dark") document.body.classList.add("dark-mode");
+var myName = localStorage.getItem("ctu_user_name") || "User";
+var myOffice = localStorage.getItem("ctu_user_office") || "";
+var myAvatar = localStorage.getItem("ctu_user_avatar");
+document.getElementById("topbarName").textContent = myName;
+document.getElementById("topbarOffice").textContent = myOffice + " • User";
+document.getElementById("sidebarOffice").textContent = myOffice + " — User";
+if (myAvatar) document.getElementById("topbarAvatarImg").src = myAvatar;
+function toggleProfile(e){ e.stopPropagation(); document.getElementById("profileDropdown").classList.toggle("show"); }
+document.addEventListener("click", function(){ var d=document.getElementById("profileDropdown"); if(d) d.classList.remove("show"); });
+function showToast(m,isErr){ var t=document.getElementById("toast"); t.textContent=m; t.className="toast show "+(isErr?"error":"success"); setTimeout(function(){ t.className="toast"; },4000); }
+function esc(s){ var d=document.createElement("div"); d.textContent=s||""; return d.innerHTML; }
+function fmtDateTime(raw){ if(!raw) return "—"; var d=new Date(String(raw).replace(" ","T")); if(isNaN(d)) return String(raw); return d.toLocaleString("en",{month:"short",day:"numeric",year:"numeric",hour:"numeric",minute:"2-digit"}); }
+var urlCode = new URLSearchParams(window.location.search).get("code");
+if(urlCode){ document.getElementById("codeInput").value = urlCode; trackCode(); }
+async function trackCode(){
+  var code = document.getElementById("codeInput").value.trim();
+  if(!code){ showToast("Please enter a tracking code.", true); return; }
+  var box = document.getElementById("trackResult");
+  box.innerHTML = '<div class="empty" style="padding:30px;text-align:center">Searching...</div>';
+  try{
+    var res = await fetch("../get_documents.php"); var data = await res.json();
+    var all = Array.isArray(data) ? data : (data.data || data.documents || []);
+    var doc = all.find(function(d){ return (d.tracking_code||"").toUpperCase()===code.toUpperCase(); });
+    if(!doc){ box.innerHTML = '<div class="empty" style="padding:30px;text-align:center"><b>Document not found.</b><br>Check your tracking code.</div>'; return; }
+    var res2 = await fetch("../get_history.php"); var hdata = await res2.json();
+    var hlist = Array.isArray(hdata) ? hdata : (hdata.data || hdata.history || []);
+    var hist = hlist.filter(function(h){ return (h.tracking_code||"")===doc.tracking_code; }).sort(function(a,b){ return new Date(a.created_at||0)-new Date(b.created_at||0); });
+    box.innerHTML = '<div class="detail-grid"><div><span>Tracking Code</span><b>'+esc(doc.tracking_code)+'</b></div><div><span>Document</span><b>'+esc(doc.document_name||"—")+'</b></div><div><span>From → To</span><b>'+esc(doc.from_office||"—")+' → '+esc(doc.to_office||"—")+'</b></div><div><span>Status</span><b>'+esc(doc.status||"Pending")+'</b></div><div><span>Due Date</span><b>'+esc(doc.due_date||"—")+'</b></div><div><span>Reason</span><b>'+esc(doc.reason||"—")+'</b></div></div><div class="history-detail-timeline"><b>Journey</b>' + (hist.length ? hist.map(function(h){ return '<div class="timeline-item"><b>'+esc(h.action||"—")+' — '+esc(h.by||h.performed_by||h.by_user||"—")+'</b><span>'+fmtDateTime(h.created_at)+' • '+esc(h.from_office||"—")+' → '+esc(h.to_office||"—")+(h.note?' • '+esc(h.note):'')+'</span></div>'; }).join("") : '<div class="timeline-item"><b>Submitted</b><span>'+fmtDateTime(doc.created_at||doc.date_submitted)+'</span></div>') + '</div>';
+  }catch(e){ box.innerHTML = '<div class="empty" style="padding:30px;text-align:center">Cannot connect to server.</div>'; }
+}
+var stream = null, scanRAF = null;
+async function openScan(){
+  document.getElementById("scanModal").classList.remove("hidden");
+  var video = document.getElementById("scanVideo");
+  try{
+    stream = await navigator.mediaDevices.getUserMedia({ video:{ facingMode:"environment" } });
+    video.srcObject = stream; video.play();
+    var canvas = document.createElement("canvas");
+    var ctx = canvas.getContext("2d");
+    function tick(){
+      if(video.readyState===video.HAVE_ENOUGH_DATA){
+        canvas.width = video.videoWidth; canvas.height = video.videoHeight;
+        ctx.drawImage(video, 0, 0, canvas.width, canvas.height);
+        var img = ctx.getImageData(0,0,canvas.width,canvas.height);
+        var code = window.jsQR ? jsQR(img.data, img.width, img.height) : null;
+        if(code){
+          var text = code.data;
+          var m = text.match(/code=([A-Z0-9\-]+)/i);
+          var found = m ? m[1] : text;
+          document.getElementById("codeInput").value = found;
+          closeScan(); trackCode(); return;
+        }
+      }
+      scanRAF = requestAnimationFrame(tick);
+    }
+    tick();
+  }catch(e){ showToast("Cannot access camera. Please allow camera permission.", true); }
+}
+function closeScan(){
+  if(scanRAF) cancelAnimationFrame(scanRAF);
+  if(stream){ stream.getTracks().forEach(function(t){ t.stop(); }); stream=null; }
+  document.getElementById("scanModal").classList.add("hidden");
+}
+</script>
+</body>
+</html>

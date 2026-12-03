@@ -1,0 +1,5 @@
+# Block direct access to sensitive files
+<FilesMatch "^(config\.php|db_connect\.php)$">
+  Require all denied
+</FilesMatch>
+Options -Indexes

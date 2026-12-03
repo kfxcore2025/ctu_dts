@@ -1,0 +1,194 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>CTU DTS | Offices / Departments</title>
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700;800;900&display=swap" rel="stylesheet" />
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" />
+<link rel="stylesheet" href="../assets/css/administrator.css" />
+</head>
+<body>
+<aside class="sidebar">
+  <div class="sidebar-logo"><img src="../assets/img/system-logo.jpg" alt="CTU Logo" /><h2>CTU</h2><p>Document<br />Tracking System</p><span>MIS Office — Administrator</span></div>
+  <nav class="sidebar-nav">
+    <a href="dashboard_admin.html"><i class="bi bi-ui-checks-grid"></i> Dashboard</a>
+    <a href="receive.html"><i class="bi bi-check-circle"></i> Receive</a>
+    <a href="add_document.html"><i class="bi bi-file-earmark-plus-fill"></i> Submit Document</a>
+    <a href="routing.html"><i class="bi bi-sign-turn-left"></i> Routing</a>
+    <a href="history.html"><i class="bi bi-clock-history"></i> History</a>
+    <a href="reports.html"><i class="bi bi-bar-chart-fill"></i> Reports</a>
+    <a href="users.html"><i class="bi bi-people-fill"></i> Users</a>
+    <a href="offices.html" class="active"><i class="bi bi-bank"></i> Offices / Departments</a>
+  </nav>
+  <div class="sidebar-campus"><img src="../assets/img/campus.jpg" alt="CTU Campus" /></div>
+</aside>
+
+<div class="main">
+  <header class="topbar">
+    <div class="topbar-left"><img src="../assets/img/logo.png" alt="CTU Logo" /><b>Cebu Technological University — Daanbantayan Campus</b></div>
+    <div class="topbar-right">
+      <div class="bell" id="notifBell"><i class="bi bi-bell"></i><span id="notifCount" class="hidden-badge">0</span>
+        <div class="notif-dropdown" id="notifDropdown"><div class="notif-dropdown-head"><b><i class="bi bi-bell-fill"></i> Notifications</b><button type="button" class="notif-sound-btn" id="notifSoundBtn"><i class="bi bi-volume-mute-fill"></i> Sound Off</button></div><div id="notifList"><div class="notif-item empty">Loading notifications...</div></div><a class="notif-dropdown-foot" href="receive.html">View All Notifications</a></div>
+      </div>
+      <div class="profile" onclick="toggleProfile(event)"><img src="../assets/img/system-logo.jpg" id="topbarAvatarImg" alt="Admin" /><div class="profile-text"><b id="topbarName">MIS Administrator</b><span>MIS Office • Administrator</span></div><i class="bi bi-chevron-down"></i><div class="profile-dropdown" id="profileDropdown"><a href="profile.html"><i class="bi bi-person-circle"></i> My Profile</a><a href="settings.html"><i class="bi bi-gear-wide-connected"></i> Settings</a><a href="change_password.html"><i class="bi bi-key-fill"></i> Change Password</a><a href="../logout.php" class="logout-link"><i class="bi bi-box-arrow-right"></i> Logout</a></div></div>
+    </div>
+  </header>
+
+  <div class="reports-hero">
+    <div><span class="reports-tag"><i class="bi bi-bank"></i> MANAGE OFFICES</span><h2>Offices / Departments</h2><p><span id="officeTotal">0</span> offices in the system. Used in Signup, Submit, and Routing.</p></div>
+    <button class="btn-primary" type="button" onclick="openAdd()"><i class="bi bi-plus-lg"></i> Add Office</button>
+  </div>
+
+  <div class="reports-filters">
+    <div class="routing-search"><i class="bi bi-search"></i><input type="text" id="searchInput" placeholder="Search office name or code..." oninput="render()" /></div>
+    <select id="sortSelect" onchange="render()"><option value="name">Sort by Name</option><option value="docs_desc">Most Documents</option><option value="docs_asc">Least Documents</option></select>
+  </div>
+
+  <div class="reports-card reports-table-card">
+    <div class="routing-table-wrap"><table class="route-table"><thead><tr><th>Office Name</th><th>Office Code</th><th>Documents</th><th>Users</th><th>Actions</th></tr></thead><tbody id="officeBody"><tr><td colspan="5" class="empty">Loading offices...</td></tr></tbody></table></div>
+    <div class="table-footer"><span id="officeCount">Showing 0 offices</span><span>Administrator only</span></div>
+  </div>
+
+  <footer><span>© 2026 Cebu Technological University — Daanbantayan Campus. All rights reserved.</span><b>CTU Document Tracking System</b></footer>
+</div>
+
+<!-- ADD / EDIT MODAL -->
+<div class="modal hidden" id="officeModal"><div class="modal-box">
+  <div class="modal-head"><b id="modalTitle">Add Office</b><button class="modal-close" type="button" onclick="closeModal('officeModal')">×</button></div>
+  <div class="form-group-v2"><label>Office Name *</label><input type="text" id="officeName" placeholder="e.g. Cashier Office" oninput="autoCode()" /></div>
+  <div class="form-group-v2"><label>Office Code *</label><input type="text" id="officeCode" placeholder="e.g. CASHIER" /></div>
+  <div class="form-group-v2"><label>Description</label><textarea id="officeDesc" rows="2" placeholder="What does this office handle?"></textarea></div>
+  <div class="modal-actions"><button type="button" class="btn-ghost" onclick="closeModal('officeModal')">Cancel</button><button type="button" class="btn-primary" id="saveBtn" onclick="saveOffice()">Save Office</button></div>
+</div></div>
+
+<!-- DELETE MODAL -->
+<div class="modal hidden" id="deleteModal"><div class="modal-box modal-small">
+  <div class="modal-head"><b>Delete Office</b><button class="modal-close" type="button" onclick="closeModal('deleteModal')">×</button></div>
+  <p class="modal-sub" id="deleteText"></p>
+  <div class="modal-actions"><button type="button" class="btn-ghost" onclick="closeModal('deleteModal')">Cancel</button><button type="button" class="btn-danger" onclick="doDelete()">Delete</button></div>
+</div></div>
+
+<div id="toast" class="toast"></div>
+<script src="../assets/js/notifications.js"></script>
+<script>
+if (localStorage.getItem("ctu_theme") === "dark") document.body.classList.add("dark-mode");
+var savedName = localStorage.getItem("ctu_admin_name") || "MIS Administrator";
+var savedAvatar = localStorage.getItem("ctu_admin_avatar");
+document.getElementById("topbarName").textContent = savedName;
+if (savedAvatar) document.getElementById("topbarAvatarImg").src = savedAvatar;
+function toggleProfile(e){ e.stopPropagation(); document.getElementById("profileDropdown").classList.toggle("show"); }
+document.addEventListener("click", function(){ var d=document.getElementById("profileDropdown"); if(d) d.classList.remove("show"); var n=document.getElementById("notifDropdown"); if(n) n.classList.remove("show"); });
+function showToast(m,isErr){ var t=document.getElementById("toast"); t.textContent=m; t.className="toast show "+(isErr?"error":"success"); setTimeout(function(){ t.className="toast"; },4000); }
+function esc(s){ var d=document.createElement("div"); d.textContent=s||""; return d.innerHTML; }
+
+var DEFAULT_OFFICES = ["Accounting","Admin Office","Assistant Campus Director / Dean of Instruction","Back Office","BSFI Department","BSHM Department","BSIT Department","BSTM Department","Campus Director Office","Cashier Office","Clinic","Cultural Department","Extension Office","Guidance Office","HRMO","IAI / SIAP","ICPA","Library","Maintenance / Carpentry","MIS Office","NSTP","PACD / Guardhouse","Production Department","Research and Development","Smart Room","SSG","Students Affairs Services","Supply Office","University Registrar"];
+function makeCode(name){
+  return name.replace(/[^A-Za-z0-9 ]/g,"").trim().toUpperCase().replace(/\s+/g,"_").substring(0,20) || "OFFICE";
+}
+var offices = [], allDocs = [], allUsers = [], editingId = null;
+
+async function loadAll(){
+  try{
+    var r1 = await fetch("../get_documents.php"); var d1 = await r1.json();
+    allDocs = Array.isArray(d1) ? d1 : (d1.data || d1.documents || []);
+  }catch(e){ allDocs = []; }
+  try{
+    var r2 = await fetch("../get_users.php"); var d2 = await r2.json();
+    allUsers = Array.isArray(d2) ? d2 : (d2.data || d2.users || []);
+  }catch(e){ allUsers = []; }
+  // Try backend offices, fallback to default list
+  try{
+    var r3 = await fetch("../get_offices.php"); var d3 = await r3.json();
+    var list = Array.isArray(d3) ? d3 : (d3.data || d3.offices || []);
+    if(list.length) offices = list.map(function(o,i){ return { id:o.id||o.office_id||i+1, office_name:o.office_name||o.name||"", office_code:o.office_code||o.code||makeCode(o.office_name||""), description:o.description||"" }; });
+    else throw new Error("empty");
+  }catch(e){
+    var saved = localStorage.getItem("ctu_offices");
+    if(saved){ try{ offices = JSON.parse(saved); }catch(err){ offices = DEFAULT_OFFICES.map(function(n,i){ return { id:i+1, office_name:n, office_code:makeCode(n), description:"" }; }); } }
+    else offices = DEFAULT_OFFICES.map(function(n,i){ return { id:i+1, office_name:n, office_code:makeCode(n), description:"" }; });
+  }
+  render();
+}
+function countsFor(name){
+  var docs = allDocs.filter(function(d){ return d.from_office===name || d.to_office===name; }).length;
+  var users = allUsers.filter(function(u){ return u.office===name; }).length;
+  return { docs:docs, users:users };
+}
+function render(){
+  var q = document.getElementById("searchInput").value.trim().toLowerCase();
+  var sort = document.getElementById("sortSelect").value;
+  var list = offices.filter(function(o){ return !q || (o.office_name||"").toLowerCase().indexOf(q)!==-1 || (o.office_code||"").toLowerCase().indexOf(q)!==-1; });
+  list.sort(function(a,b){
+    if(sort==="docs_desc") return countsFor(b.office_name).docs - countsFor(a.office_name).docs;
+    if(sort==="docs_asc") return countsFor(a.office_name).docs - countsFor(b.office_name).docs;
+    return (a.office_name||"").localeCompare(b.office_name||"");
+  });
+  document.getElementById("officeTotal").textContent = offices.length;
+  document.getElementById("officeCount").textContent = "Showing " + list.length + " offices";
+  var body = document.getElementById("officeBody");
+  if(!list.length){ body.innerHTML = '<tr><td colspan="5" class="empty">No offices found.</td></tr>'; return; }
+  body.innerHTML = list.map(function(o){
+    var c = countsFor(o.office_name);
+    return '<tr><td><b>'+esc(o.office_name)+'</b>'+(o.description?'<br><small style="color:#888">'+esc(o.description)+'</small>':'')+'</td>'
+      + '<td><span class="pill pending">'+esc(o.office_code)+'</span></td>'
+      + '<td><b>'+c.docs+'</b></td><td><b>'+c.users+'</b></td>'
+      + '<td><div class="table-actions"><button class="btn-icon" type="button" onclick="openEdit('+o.id+')" title="Edit"><i class="bi bi-pencil-square"></i></button><button class="btn-icon danger" type="button" onclick="openDelete('+o.id+')" title="Delete"><i class="bi bi-trash"></i></button></div></td></tr>';
+  }).join("");
+}
+function closeModal(id){ document.getElementById(id).classList.add("hidden"); }
+function autoCode(){
+  if(editingId) return;
+  var n = document.getElementById("officeName").value;
+  document.getElementById("officeCode").value = makeCode(n);
+}
+function openAdd(){
+  editingId = null;
+  document.getElementById("modalTitle").textContent = "Add Office";
+  document.getElementById("officeName").value = ""; document.getElementById("officeCode").value = ""; document.getElementById("officeDesc").value = "";
+  document.getElementById("officeModal").classList.remove("hidden");
+}
+function openEdit(id){
+  var o = offices.find(function(x){ return x.id===id; }); if(!o) return;
+  editingId = id;
+  document.getElementById("modalTitle").textContent = "Edit Office";
+  document.getElementById("officeName").value = o.office_name; document.getElementById("officeCode").value = o.office_code; document.getElementById("officeDesc").value = o.description||"";
+  document.getElementById("officeModal").classList.remove("hidden");
+}
+async function saveOffice(){
+  var name = document.getElementById("officeName").value.trim();
+  var code = document.getElementById("officeCode").value.trim().toUpperCase();
+  var desc = document.getElementById("officeDesc").value.trim();
+  if(!name || !code){ showToast("Please complete office name and code.", true); return; }
+  if(offices.some(function(o){ return o.office_name.toLowerCase()===name.toLowerCase() && o.id!==editingId; })){ showToast("Office already exists.", true); return; }
+  if(editingId){
+    var o = offices.find(function(x){ return x.id===editingId; });
+    o.office_name = name; o.office_code = code; o.description = desc;
+    showToast("Office updated.");
+  } else {
+    offices.push({ id: Date.now(), office_name:name, office_code:code, description:desc });
+    showToast("Office added.");
+  }
+  localStorage.setItem("ctu_offices", JSON.stringify(offices));
+  try{ await fetch("../save_office.php", { method:"POST", headers:{"Content-Type":"application/json"}, body: JSON.stringify({ id:editingId, office_name:name, office_code:code, description:desc }) }); }catch(e){}
+  closeModal("officeModal"); render();
+}
+var deleteId = null;
+function openDelete(id){
+  var o = offices.find(function(x){ return x.id===id; }); if(!o) return;
+  var c = countsFor(o.office_name);
+  if(c.docs > 0){ showToast("Cannot delete — this office has " + c.docs + " document(s).", true); return; }
+  deleteId = id;
+  document.getElementById("deleteText").textContent = "Delete " + o.office_name + "? This cannot be undone.";
+  document.getElementById("deleteModal").classList.remove("hidden");
+}
+async function doDelete(){
+  offices = offices.filter(function(o){ return o.id!==deleteId; });
+  localStorage.setItem("ctu_offices", JSON.stringify(offices));
+  try{ await fetch("../delete_office.php", { method:"POST", headers:{"Content-Type":"application/json"}, body: JSON.stringify({ id:deleteId }) }); }catch(e){}
+  closeModal("deleteModal"); showToast("Office deleted."); render();
+}
+loadAll();
+</script>
+</body>
+</html>

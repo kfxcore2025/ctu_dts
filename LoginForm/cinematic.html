@@ -1,172 +1,406 @@
 <!doctype html>
 <html lang="en">
-<head>
-<meta charset="UTF-8" />
-<meta name="viewport" content="width=device-width, initial-scale=1.0" />
-<title>DocTraCode | CTU DTS</title>
-<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;600;700;800;900&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet" />
-<style>
-    * { margin: 0; padding: 0; box-sizing: border-box; }
-  body { background: #000; font-family: 'Poppins', sans-serif; overflow: hidden; height: 100vh; color: #fff; }
-  .bar { position: fixed; left: 0; width: 100%; height: 0; background: #000; z-index: 50; transition: height 0.8s ease; }
-  .bar.top { top: 0; }
-  .bar.bottom { bottom: 0; }
-  body.play .bar { height: 9vh; }
-  .bg { position: fixed; inset: 0; background: radial-gradient(ellipse at center, #3A0A0A 0%, #140303 55%, #000 100%); opacity: 0; transition: opacity 1.2s ease; }
-  body.play .bg { opacity: 1; }
-  .bg::after { content: ""; position: absolute; inset: 0; background: url('../assets/img/campus.jpg') center/cover no-repeat; opacity: .18; filter: blur(2px) brightness(.7); }
-  .stage { position: relative; z-index: 10; height: 100vh; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; padding: 0 20px; }
-  .logo { width: 92px; height: 92px; border-radius: 50%; object-fit: cover; border: 3px solid #E8C84A; box-shadow: 0 0 0 4px rgba(232,200,74,.15), 0 0 40px rgba(232,200,74,.35); opacity: 0; transform: scale(.7); }
-  body.play .logo { animation: logoIn 1s ease .2s forwards; }
-  @keyframes logoIn { to { opacity: 1; transform: scale(1); } }
-  .eyebrow { margin-top: 22px; font-size: 11px; letter-spacing: 5px; color: #E8C84A; font-weight: 700; opacity: 0; }
-  body.play .eyebrow { animation: fadeUp 0.8s ease .8s forwards; }
-  @keyframes fadeUp { from { opacity: 0; transform: translateY(14px); } to { opacity: 1; transform: translateY(0); } }
-  .title { margin-top: 8px; font-size: clamp(42px, 8vw, 72px); font-weight: 900; line-height: 1; letter-spacing: -1px; opacity: 0; }
-  .title span { color: #E8C84A; }
-  body.play .title { animation: fadeUp 0.8s ease 1s forwards; }
-  .subtitle { margin-top: 10px; font-size: 13px; letter-spacing: 2px; color: rgba(255,255,255,.75); opacity: 0; }
-  body.play .subtitle { animation: fadeUp 0.8s ease 1.2s forwards; }
-  .code-box { margin-top: 28px; background: rgba(0,0,0,.55); border: 1px solid rgba(232,200,74,.45); border-radius: 12px; padding: 14px 20px; min-width: 300px; opacity: 0; }
-  body.play .code-box { animation: fadeUp 0.8s ease 1.5s forwards; }
-  .code-label { font-size: 10px; letter-spacing: 3px; color: #E8C84A; font-weight: 700; }
-  .code-text { margin-top: 4px; font-family: 'JetBrains Mono', monospace; font-size: 22px; font-weight: 700; letter-spacing: 2px; color: #fff; min-height: 28px; }
-  .code-text::after { content: "|"; color: #E8C84A; animation: blink 0.8s infinite; }
-  @keyframes blink { 0%, 100% { opacity: 1; } 50% { opacity: 0; } }
-  .welcome { margin-top: 18px; font-size: 15px; color: rgba(255,255,255,.9); opacity: 0; }
-  .welcome b { color: #fff; }
-  body.play .welcome { animation: fadeUp 0.8s ease 2.4s forwards; }
-  .loading-wrap { margin-top: 28px; width: min(380px, 82vw); opacity: 0; }
-  body.play .loading-wrap { animation: fadeUp 0.5s ease 2.6s forwards; }
-  .loading-top { display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px; }
-  .loading-stage { font-size: 12px; letter-spacing: 1px; color: rgba(255,255,255,.85); font-weight: 600; }
-  .loading-pct { font-family: 'JetBrains Mono', monospace; font-size: 20px; font-weight: 700; color: #E8C84A; }
-  .progress-wrap { width: 100%; height: 6px; background: rgba(255,255,255,.15); border-radius: 99px; overflow: hidden; }
-  .progress-bar { height: 100%; width: 0%; background: #E8C84A; border-radius: 99px; transition: width 0.2s linear; box-shadow: 0 0 12px rgba(232,200,74,.7); }
-  .loading-steps { display: flex; justify-content: space-between; margin-top: 10px; font-size: 10px; letter-spacing: 1px; color: rgba(255,255,255,.45); }
-  .loading-steps span.active { color: #E8C84A; font-weight: 700; }
-  .loading-steps span.done { color: rgba(255,255,255,.85); }
-  .fade-out { transition: opacity 0.6s ease; opacity: 0 !important; }
-</style>
-</head>
-<body>
-<div class="bg"></div>
-<div class="bar top"></div>
-<div class="bar bottom"></div>
-
-<div class="stage" id="stage">
-  <img src="../assets/img/system-logo.jpg" class="logo" alt="CTU Logo" />
-  <div class="eyebrow">CEBU TECHNOLOGICAL UNIVERSITY &bull; DAANBANTAYAN</div>
-  <h1 class="title">Doc<span>Tra</span>Code</h1>
-  <div class="subtitle">DOCUMENT TRACKING SYSTEM &bull; CENTRALIZED &amp; AUTOMATED</div>
-
-  <div class="code-box">
-    <div class="code-label">TRACKING CODE</div>
-    <div class="code-text" id="codeText"></div>
-  </div>
-
-  <div class="welcome">Welcome back, <b id="welcomeName">User</b></div>
-
-  <div class="loading-wrap">
-    <div class="loading-top">
-      <span class="loading-stage" id="stageText">Authenticating...</span>
-      <span class="loading-pct" id="pctText">0%</span>
-    </div>
-    <div class="progress-wrap"><div class="progress-bar" id="progressBar"></div></div>
-    <div class="loading-steps">
-      <span id="step1">AUTH</span>
-      <span id="step2">DOCUMENTS</span>
-      <span id="step3">QR CODE</span>
-      <span id="step4">DASHBOARD</span>
-    </div>
-  </div>
-</div>
-
-<!-- NO SKIP BUTTON ANYMORE -->
-
-<script>
-  const params = new URLSearchParams(window.location.search);
-  const role = (params.get('role') || localStorage.getItem('ctu_user_role') || 'User').toLowerCase();
-  const name = params.get('name') || localStorage.getItem('ctu_user_name') || 'User';
-
-  function getDashboardUrl() {
-    if (role === 'administrator' || role === 'admin') return '../Admin/dashboard_admin.html';
-    return '../User/dashboard_user.html';
-  }
-
-  // FIX 1: ONCE PER LOGIN ONLY
-  // Kung naka-play na yung cinematic sa login na to, diretso dashboard, wag na ulit mag-animate.
-  // Kaya pag nag-Logout ka, hindi na siya mag-a-animate.
-  if (sessionStorage.getItem('doctracode_cinematic_done') === '1') {
-    window.location.replace(getDashboardUrl());
-  }
-
-  document.body.classList.add('play');
-  document.getElementById('welcomeName').textContent = name;
-
-  // DocTraCode typing
-  const office = localStorage.getItem('ctu_user_office') || 'MIS';
-  const short = office.replace(/[^A-Za-z]/g, '').substring(0, 3).toUpperCase() || 'MIS';
-  const fullCode = 'DOC-' + short + '-0000001';
-  const codeEl = document.getElementById('codeText');
-  let i = 0;
-  const typeTimer = setInterval(() => {
-    codeEl.textContent = fullCode.slice(0, i + 1);
-    i++;
-    if (i >= fullCode.length) clearInterval(typeTimer);
-  }, 90);
-
-  let done = false;
-  function go() {
-    if (done) return;
-    done = true;
-    // Mark as played - para pag nag-back / logout, hindi na uulit
-    sessionStorage.setItem('doctracode_cinematic_done', '1');
-    document.getElementById('stage').classList.add('fade-out');
-    setTimeout(() => { window.location.replace(getDashboardUrl()); }, 600);
-  }
-
-  // FIX 2: ONE INTERVAL ONLY - walang nested, kaya hindi hihinto sa 75%
-  // 0-25 Authenticating, 25-50 Documents, 50-75 QR, 75-100 Dashboard
-  const bar = document.getElementById('progressBar');
-  const pctText = document.getElementById('pctText');
-  const stageText = document.getElementById('stageText');
-  const stepEls = [document.getElementById('step1'), document.getElementById('step2'), document.getElementById('step3'), document.getElementById('step4')];
-
-  function getStage(pct) {
-    if (pct < 25) return { idx: 0, label: 'Authenticating...' };
-    if (pct < 50) return { idx: 1, label: 'Loading Documents...' };
-    if (pct < 75) return { idx: 2, label: 'Verifying QR Code...' };
-    return { idx: 3, label: 'Opening Dashboard...' };
-  }
-
-  let pct = 0;
-  // Start after intro (2.2s) para hindi sabay sa logo
-  setTimeout(() => {
-    // 1% every 70ms = ~7 seconds total, slow enough, half by half
-    const loader = setInterval(() => {
-      if (done) { clearInterval(loader); return; }
-      pct += 1;
-      if (pct > 100) pct = 100;
-      bar.style.width = pct + '%';
-      pctText.textContent = pct + '%';
-
-      const s = getStage(pct);
-      stageText.textContent = s.label;
-      stepEls.forEach((el, idx) => {
-        el.classList.remove('active', 'done');
-        if (idx < s.idx) el.classList.add('done');
-        if (idx === s.idx) el.classList.add('active');
-      });
-
-      if (pct >= 100) {
-        clearInterval(loader);
-        stepEls.forEach(el => { el.classList.remove('active'); el.classList.add('done'); });
-        stageText.textContent = 'Welcome to DocTraCode!';
-        setTimeout(go, 700); // Hold sa 100% para makita
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>DocTraCode | CTU DTS</title>
+    <link
+      href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;600;700;800;900&family=JetBrains+Mono:wght@500;700&display=swap"
+      rel="stylesheet"
+    />
+    <style>
+      * {
+        margin: 0;
+        padding: 0;
+        box-sizing: border-box;
       }
-    }, 70);
-  }, 2200);
-</script>
-</body>
+      body {
+        background: #000;
+        font-family: "Poppins", sans-serif;
+        overflow: hidden;
+        height: 100vh;
+        color: #fff;
+      }
+      .bar {
+        position: fixed;
+        left: 0;
+        width: 100%;
+        height: 0;
+        background: #000;
+        z-index: 50;
+        transition: height 0.8s ease;
+      }
+      .bar.top {
+        top: 0;
+      }
+      .bar.bottom {
+        bottom: 0;
+      }
+      body.play .bar {
+        height: 9vh;
+      }
+      .bg {
+        position: fixed;
+        inset: 0;
+        background: radial-gradient(
+          ellipse at center,
+          #3a0a0a 0%,
+          #140303 55%,
+          #000 100%
+        );
+        opacity: 0;
+        transition: opacity 1.2s ease;
+      }
+      body.play .bg {
+        opacity: 1;
+      }
+      .bg::after {
+        content: "";
+        position: absolute;
+        inset: 0;
+        background: url("../assets/img/campus.jpg") center/cover no-repeat;
+        opacity: 0.18;
+        filter: blur(2px) brightness(0.7);
+      }
+      .stage {
+        position: relative;
+        z-index: 10;
+        height: 100vh;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        text-align: center;
+        padding: 0 20px;
+      }
+      .logo {
+        width: 92px;
+        height: 92px;
+        border-radius: 50%;
+        object-fit: cover;
+        border: 3px solid #e8c84a;
+        box-shadow:
+          0 0 0 4px rgba(232, 200, 74, 0.15),
+          0 0 40px rgba(232, 200, 74, 0.35);
+        opacity: 0;
+        transform: scale(0.7);
+      }
+      body.play .logo {
+        animation: logoIn 1s ease 0.2s forwards;
+      }
+      @keyframes logoIn {
+        to {
+          opacity: 1;
+          transform: scale(1);
+        }
+      }
+      .eyebrow {
+        margin-top: 22px;
+        font-size: 11px;
+        letter-spacing: 5px;
+        color: #e8c84a;
+        font-weight: 700;
+        opacity: 0;
+      }
+      body.play .eyebrow {
+        animation: fadeUp 0.8s ease 0.8s forwards;
+      }
+      @keyframes fadeUp {
+        from {
+          opacity: 0;
+          transform: translateY(14px);
+        }
+        to {
+          opacity: 1;
+          transform: translateY(0);
+        }
+      }
+      .title {
+        margin-top: 8px;
+        font-size: clamp(42px, 8vw, 72px);
+        font-weight: 900;
+        line-height: 1;
+        letter-spacing: -1px;
+        opacity: 0;
+      }
+      .title span {
+        color: #e8c84a;
+      }
+      body.play .title {
+        animation: fadeUp 0.8s ease 1s forwards;
+      }
+      .subtitle {
+        margin-top: 10px;
+        font-size: 13px;
+        letter-spacing: 2px;
+        color: rgba(255, 255, 255, 0.75);
+        opacity: 0;
+      }
+      body.play .subtitle {
+        animation: fadeUp 0.8s ease 1.2s forwards;
+      }
+      .code-box {
+        margin-top: 28px;
+        background: rgba(0, 0, 0, 0.55);
+        border: 1px solid rgba(232, 200, 74, 0.45);
+        border-radius: 12px;
+        padding: 14px 20px;
+        min-width: 300px;
+        opacity: 0;
+      }
+      body.play .code-box {
+        animation: fadeUp 0.8s ease 1.5s forwards;
+      }
+      .code-label {
+        font-size: 10px;
+        letter-spacing: 3px;
+        color: #e8c84a;
+        font-weight: 700;
+      }
+      .code-text {
+        margin-top: 4px;
+        font-family: "JetBrains Mono", monospace;
+        font-size: 22px;
+        font-weight: 700;
+        letter-spacing: 2px;
+        color: #fff;
+        min-height: 28px;
+      }
+      .code-text::after {
+        content: "|";
+        color: #e8c84a;
+        animation: blink 0.8s infinite;
+      }
+      @keyframes blink {
+        0%,
+        100% {
+          opacity: 1;
+        }
+        50% {
+          opacity: 0;
+        }
+      }
+      .welcome {
+        margin-top: 18px;
+        font-size: 15px;
+        color: rgba(255, 255, 255, 0.9);
+        opacity: 0;
+      }
+      .welcome b {
+        color: #fff;
+      }
+      body.play .welcome {
+        animation: fadeUp 0.8s ease 2.4s forwards;
+      }
+      .loading-wrap {
+        margin-top: 28px;
+        width: min(380px, 82vw);
+        opacity: 0;
+      }
+      body.play .loading-wrap {
+        animation: fadeUp 0.5s ease 2.6s forwards;
+      }
+      .loading-top {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-bottom: 8px;
+      }
+      .loading-stage {
+        font-size: 12px;
+        letter-spacing: 1px;
+        color: rgba(255, 255, 255, 0.85);
+        font-weight: 600;
+      }
+      .loading-pct {
+        font-family: "JetBrains Mono", monospace;
+        font-size: 20px;
+        font-weight: 700;
+        color: #e8c84a;
+      }
+      .progress-wrap {
+        width: 100%;
+        height: 6px;
+        background: rgba(255, 255, 255, 0.15);
+        border-radius: 99px;
+        overflow: hidden;
+      }
+      .progress-bar {
+        height: 100%;
+        width: 0%;
+        background: #e8c84a;
+        border-radius: 99px;
+        transition: width 0.2s linear;
+        box-shadow: 0 0 12px rgba(232, 200, 74, 0.7);
+      }
+      .loading-steps {
+        display: flex;
+        justify-content: space-between;
+        margin-top: 10px;
+        font-size: 10px;
+        letter-spacing: 1px;
+        color: rgba(255, 255, 255, 0.45);
+      }
+      .loading-steps span.active {
+        color: #e8c84a;
+        font-weight: 700;
+      }
+      .loading-steps span.done {
+        color: rgba(255, 255, 255, 0.85);
+      }
+      .fade-out {
+        transition: opacity 0.6s ease;
+        opacity: 0 !important;
+      }
+    </style>
+  </head>
+  <body>
+    <div class="bg"></div>
+    <div class="bar top"></div>
+    <div class="bar bottom"></div>
+
+    <div class="stage" id="stage">
+      <img src="../assets/img/system-logo.jpg" class="logo" alt="CTU Logo" />
+      <div class="eyebrow">
+        CEBU TECHNOLOGICAL UNIVERSITY &bull; DAANBANTAYAN
+      </div>
+      <h1 class="title">Doc<span>Tra</span>Code</h1>
+      <div class="subtitle">
+        DOCUMENT TRACKING SYSTEM &bull; CENTRALIZED &amp; AUTOMATED
+      </div>
+
+      <div class="code-box">
+        <div class="code-label">TRACKING CODE</div>
+        <div class="code-text" id="codeText"></div>
+      </div>
+
+      <div class="welcome">Welcome back, <b id="welcomeName">User</b></div>
+
+      <div class="loading-wrap">
+        <div class="loading-top">
+          <span class="loading-stage" id="stageText">Authenticating...</span>
+          <span class="loading-pct" id="pctText">0%</span>
+        </div>
+        <div class="progress-wrap">
+          <div class="progress-bar" id="progressBar"></div>
+        </div>
+        <div class="loading-steps">
+          <span id="step1">AUTH</span>
+          <span id="step2">DOCUMENTS</span>
+          <span id="step3">QR CODE</span>
+          <span id="step4">DASHBOARD</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- NO SKIP BUTTON ANYMORE -->
+
+    <script>
+      const params = new URLSearchParams(window.location.search);
+      const role = (
+        params.get("role") ||
+        localStorage.getItem("ctu_user_role") ||
+        "User"
+      ).toLowerCase();
+      const name =
+        params.get("name") || localStorage.getItem("ctu_user_name") || "User";
+
+      function getDashboardUrl() {
+        if (role === "administrator" || role === "admin")
+          return "../Admin/dashboard_admin.html";
+        return "../User/dashboard_user.html";
+      }
+
+      // FIX 1: ONCE PER LOGIN ONLY
+      // Kung naka-play na yung cinematic sa login na to, diretso dashboard, wag na ulit mag-animate.
+      // Kaya pag nag-Logout ka, hindi na siya mag-a-animate.
+      if (sessionStorage.getItem("doctracode_cinematic_done") === "1") {
+        window.location.replace(getDashboardUrl());
+      }
+
+      document.body.classList.add("play");
+      document.getElementById("welcomeName").textContent = name;
+
+      // DocTraCode typing
+      const office = localStorage.getItem("ctu_user_office") || "MIS";
+      const short =
+        office
+          .replace(/[^A-Za-z]/g, "")
+          .substring(0, 3)
+          .toUpperCase() || "MIS";
+      const fullCode = "DOC-" + short + "-0000001";
+      const codeEl = document.getElementById("codeText");
+      let i = 0;
+      const typeTimer = setInterval(() => {
+        codeEl.textContent = fullCode.slice(0, i + 1);
+        i++;
+        if (i >= fullCode.length) clearInterval(typeTimer);
+      }, 90);
+
+      let done = false;
+      function go() {
+        if (done) return;
+        done = true;
+        // Mark as played - para pag nag-back / logout, hindi na uulit
+        sessionStorage.setItem("doctracode_cinematic_done", "1");
+        document.getElementById("stage").classList.add("fade-out");
+        setTimeout(() => {
+          window.location.replace(getDashboardUrl());
+        }, 600);
+      }
+
+      // FIX 2: ONE INTERVAL ONLY - walang nested, kaya hindi hihinto sa 75%
+      // 0-25 Authenticating, 25-50 Documents, 50-75 QR, 75-100 Dashboard
+      const bar = document.getElementById("progressBar");
+      const pctText = document.getElementById("pctText");
+      const stageText = document.getElementById("stageText");
+      const stepEls = [
+        document.getElementById("step1"),
+        document.getElementById("step2"),
+        document.getElementById("step3"),
+        document.getElementById("step4"),
+      ];
+
+      function getStage(pct) {
+        if (pct < 25) return { idx: 0, label: "Authenticating..." };
+        if (pct < 50) return { idx: 1, label: "Loading Documents..." };
+        if (pct < 75) return { idx: 2, label: "Verifying QR Code..." };
+        return { idx: 3, label: "Opening Dashboard..." };
+      }
+
+      let pct = 0;
+      // Start after intro (2.2s) para hindi sabay sa logo
+      setTimeout(() => {
+        // 1% every 70ms = ~7 seconds total, slow enough, half by half
+        const loader = setInterval(() => {
+          if (done) {
+            clearInterval(loader);
+            return;
+          }
+          pct += 1;
+          if (pct > 100) pct = 100;
+          bar.style.width = pct + "%";
+          pctText.textContent = pct + "%";
+
+          const s = getStage(pct);
+          stageText.textContent = s.label;
+          stepEls.forEach((el, idx) => {
+            el.classList.remove("active", "done");
+            if (idx < s.idx) el.classList.add("done");
+            if (idx === s.idx) el.classList.add("active");
+          });
+
+          if (pct >= 100) {
+            clearInterval(loader);
+            stepEls.forEach((el) => {
+              el.classList.remove("active");
+              el.classList.add("done");
+            });
+            stageText.textContent = "Welcome to DocTraCode!";
+            setTimeout(go, 700); // Hold sa 100% para makita
+          }
+        }, 70);
+      }, 2200);
+    </script>
+  </body>
 </html>

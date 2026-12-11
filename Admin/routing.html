@@ -10,7 +10,7 @@
 </head>
 <body>
 <aside class="sidebar">
-  <div class="sidebar-logo"><img src="../assets/img/system-logo.jpg" alt="CTU Logo" /><h2>CTU</h2><p>Document<br />Tracking System</p><span>MIS Office — Administrator</span></div>
+  <div class="sidebar-logo"><img src="../assets/img/system-logo.jpg" alt="CTU Logo" /><h2>CTU</h2><p>Document<br />Tracking System</p><span id="sidebarOfficeLabel">MIS Office — Administrator</span></div>
   <nav class="sidebar-nav">
     <a href="dashboard_admin.html"><i class="bi bi-ui-checks-grid"></i> Dashboard</a>
     <a href="receive.html"><i class="bi bi-check-circle"></i> Receive</a>
@@ -31,7 +31,7 @@
       <div class="bell" id="notifBell"><i class="bi bi-bell"></i><span id="notifCount" class="hidden-badge">0</span>
         <div class="notif-dropdown" id="notifDropdown"><div class="notif-dropdown-head"><b><i class="bi bi-bell-fill"></i> Notifications</b><button type="button" class="notif-sound-btn" id="notifSoundBtn"><i class="bi bi-volume-mute-fill"></i> Sound Off</button></div><div id="notifList"><div class="notif-item empty">Loading notifications...</div></div><a class="notif-dropdown-foot" href="receive.html">View All Notifications</a></div>
       </div>
-      <div class="profile" onclick="toggleProfile(event)"><img src="../assets/img/system-logo.jpg" id="topbarAvatarImg" alt="Admin" /><div class="profile-text"><b id="topbarName">MIS Administrator</b><span>MIS Office • Administrator</span></div><i class="bi bi-chevron-down"></i><div class="profile-dropdown" id="profileDropdown"><a href="profile.html"><i class="bi bi-person-circle"></i> My Profile</a><a href="settings.html"><i class="bi bi-gear-wide-connected"></i> Settings</a><a href="change_password.html"><i class="bi bi-key-fill"></i> Change Password</a><a href="../logout.php" class="logout-link"><i class="bi bi-box-arrow-right"></i> Logout</a></div></div>
+      <div class="profile" onclick="toggleProfile(event)"><img src="../assets/img/system-logo.jpg" id="topbarAvatarImg" alt="Admin" /><div class="profile-text"><b id="topbarName">Loading...</b><span id="topbarOffice">Loading...</span></div><i class="bi bi-chevron-down"></i><div class="profile-dropdown" id="profileDropdown"><a href="profile.html"><i class="bi bi-person-circle"></i> My Profile</a><a href="settings.html"><i class="bi bi-gear-wide-connected"></i> Settings</a><a href="change_password.html"><i class="bi bi-key-fill"></i> Change Password</a><a href="../logout.php" class="logout-link" onclick="sessionStorage.removeItem('doctracode_cinematic_done'); localStorage.removeItem('ctu_user_role'); localStorage.removeItem('ctu_user_name'); localStorage.removeItem('ctu_user_office');"><i class="bi bi-box-arrow-right"></i> Logout</a></div></div>
     </div>
   </header>
 
@@ -122,18 +122,45 @@
 <script src="../assets/js/notifications.js"></script>
 <script>
 if (localStorage.getItem("ctu_theme") === "dark") document.body.classList.add("dark-mode");
-var savedName = localStorage.getItem("ctu_admin_name") || "MIS Administrator";
-var savedAvatar = localStorage.getItem("ctu_admin_avatar");
-document.getElementById("topbarName").textContent = savedName;
-if (savedAvatar) document.getElementById("topbarAvatarImg").src = savedAvatar;
+
+/* ===== FIX #1: MY_OFFICE GALING SA SESSION, HINDI HARDCODED ===== */
+var MY_OFFICE = localStorage.getItem("ctu_user_office") || "MIS Office";
+var MY_NAME = localStorage.getItem("ctu_user_name") || "MIS Administrator";
+var MY_ROLE = localStorage.getItem("ctu_user_role") || "Administrator";
+
+function renderTopbar(){
+  document.getElementById("topbarName").textContent = MY_NAME;
+  document.getElementById("topbarOffice").textContent = MY_OFFICE + " • " + MY_ROLE;
+  document.getElementById("sidebarOfficeLabel").textContent = MY_OFFICE + " — " + MY_ROLE;
+  var av = localStorage.getItem("ctu_admin_avatar");
+  if(av) document.getElementById("topbarAvatarImg").src = av;
+}
+renderTopbar();
+
+async function loadMe(){
+  try{
+    var res = await fetch("../me.php");
+    if(res.status === 401){ window.location.href = "../LoginForm/login.html"; return; }
+    if(!res.ok) return;
+    var d = await res.json();
+    var u = d.user || d;
+    if(u.office){ MY_OFFICE = u.office; localStorage.setItem("ctu_user_office", MY_OFFICE); }
+    if(u.full_name || u.name){ MY_NAME = u.full_name || u.name; localStorage.setItem("ctu_user_name", MY_NAME); }
+    if(u.role){ MY_ROLE = u.role; localStorage.setItem("ctu_user_role", MY_ROLE); }
+    renderTopbar();
+    applyFilter();
+  }catch(e){ /* fallback to localStorage, huwag i-block yung page */ }
+}
+
 function toggleProfile(e){ e.stopPropagation(); document.getElementById("profileDropdown").classList.toggle("show"); }
 document.addEventListener("click", function(){ var d=document.getElementById("profileDropdown"); if(d) d.classList.remove("show"); var n=document.getElementById("notifDropdown"); if(n) n.classList.remove("show"); });
 function showToast(m,isErr){ var t=document.getElementById("toast"); t.textContent=m; t.className="toast show "+(isErr?"error":"success"); setTimeout(function(){ t.className="toast"; },4000); }
 function esc(s){ var d=document.createElement("div"); d.textContent=s||""; return d.innerHTML; }
+/* FIX #3: Safe para sa onclick - encodeURIComponent, hindi mababasag sa ' */
+function codeAttr(code){ return encodeURIComponent(code||""); }
 function fmtDate(raw){ if(!raw) return "—"; var d=new Date(String(raw).replace(" ","T")); if(isNaN(d)) return String(raw); return d.toLocaleString("en",{month:"short",day:"numeric",year:"numeric"}); }
 function fmtDateOnly(raw){ if(!raw) return "—"; var d=new Date(String(raw).replace(" ","T")); if(isNaN(d)) return String(raw); return d.toLocaleDateString("en",{month:"short",day:"numeric",year:"numeric"}); }
 
-var MY_OFFICE = "MIS Office";
 var OFFICES = ["Accounting","Admin Office","Assistant Campus Director / Dean of Instruction","Back Office","BSFI Department","BSHM Department","BSIT Department","BSTM Department","Campus Director Office","Cashier Office","Clinic","Cultural Department","Extension Office","Guidance Office","HRMO","IAI / SIAP","ICPA","Library","Maintenance / Carpentry","MIS Office","NSTP","PACD / Guardhouse","Production Department","Research and Development","Smart Room","SSG","Students Affairs Services","Supply Office","University Registrar"];
 var fwdSel = document.getElementById("fwdOffice");
 OFFICES.forEach(function(o){ var op=document.createElement("option"); op.value=o; op.textContent=o; fwdSel.appendChild(op); });
@@ -150,7 +177,13 @@ function getDueInfo(d){
   if(diff === 0) return { label: fmtDateOnly(raw) + " - Due Today", cls:"due-today", days:0, isOverdue:false, isDueToday:true };
   return { label: fmtDateOnly(raw) + " - " + diff + "d left", cls:"due-ok", days:diff, isOverdue:false, isDueToday:false };
 }
+/* FIX #5: LOCK AFTER RECEIVED / RETURNED */
+function isLocked(d){
+  var s = (d.status||"").toLowerCase();
+  return s === "received" || s === "returned";
+}
 function canAct(d){
+  if(isLocked(d)) return false;
   return (d.from_office === MY_OFFICE) || (d.to_office === MY_OFFICE) || (d.originated_office === MY_OFFICE);
 }
 function statusClass(s){
@@ -164,19 +197,25 @@ function statusLabel(s){
   s = (s||"Pending");
   return s.charAt(0).toUpperCase() + s.slice(1);
 }
+function isPendingStatus(d){
+  var s = (d.status||"").toLowerCase();
+  return ["pending","for receive","forwarded","in transit","transit"].indexOf(s) !== -1;
+}
 
 async function loadDocs(){
   var body = document.getElementById("routeBody");
   try{
     var res = await fetch("../get_documents.php");
+    if(!res.ok) throw new Error("HTTP " + res.status);
     var data = await res.json();
+    if(data && data.success === false) throw new Error(data.message || "Server error");
     allDocs = Array.isArray(data) ? data : (data.data || data.documents || []);
     updateCounters();
     applyFilter();
-  }catch(e){ body.innerHTML = '<tr><td colspan="7" class="empty">Cannot connect to server. Check XAMPP Apache/MySQL.</td></tr>'; }
+  }catch(e){ body.innerHTML = '<tr><td colspan="7" class="empty">Cannot load documents: '+esc(e.message)+'. Check XAMPP Apache/MySQL and get_documents.php.</td></tr>'; }
 }
 function updateCounters(){
-  var pending = allDocs.filter(function(d){ return ["pending","for receive"].indexOf((d.status||"").toLowerCase()) !== -1; }).length;
+  var pending = allDocs.filter(isPendingStatus).length;
   var overdue = allDocs.filter(function(d){ return getDueInfo(d).isOverdue; }).length;
   var dueToday = allDocs.filter(function(d){ return getDueInfo(d).isDueToday; }).length;
   document.getElementById("cTotal").textContent = allDocs.length;
@@ -194,7 +233,7 @@ function applyFilter(){
   var q = document.getElementById("searchInput").value.trim().toLowerCase();
   var sort = document.getElementById("sortSelect").value;
   var list = allDocs.filter(function(d){
-    if(currentFilter === "pending" && ["pending","for receive"].indexOf((d.status||"").toLowerCase()) === -1) return false;
+    if(currentFilter === "pending" && !isPendingStatus(d)) return false;
     if(currentFilter === "receive" && (d.to_office !== MY_OFFICE || (d.status||"").toLowerCase()==="received")) return false;
     if(currentFilter === "received" && (d.status||"").toLowerCase()!=="received") return false;
     if(currentFilter === "overdue" && !getDueInfo(d).isOverdue) return false;
@@ -207,8 +246,19 @@ function applyFilter(){
   });
   list.sort(function(a,b){
     if(sort==="oldest") return new Date(a.created_at||a.date_submitted||0) - new Date(b.created_at||b.date_submitted||0);
-    if(sort==="due_soon"){ var da=getDueInfo(a).days, db=getDueInfo(b).days; if(da===null) return 1; if(db===null) return -1; return da-db; }
-    if(sort==="due_late"){ var da2=getDueInfo(a).days, db2=getDueInfo(b).days; if(da2===null) return 1; if(db2===null) return -1; return da2-db2; }
+    /* FIX: Due Soonest vs Most Overdue magkaiba na */
+    if(sort==="due_soon"){
+      var da=getDueInfo(a).days, db=getDueInfo(b).days;
+      if(da===null) return 1; if(db===null) return -1;
+      if(da < 0 && db >= 0) return 1; /* overdue sa huli */
+      if(db < 0 && da >= 0) return -1;
+      return da-db;
+    }
+    if(sort==="due_late"){
+      var da2=getDueInfo(a).days, db2=getDueInfo(b).days;
+      if(da2===null) return 1; if(db2===null) return -1;
+      return da2-db2; /* pinaka-negative muna = most overdue */
+    }
     return new Date(b.created_at||b.date_submitted||0) - new Date(a.created_at||a.date_submitted||0);
   });
   render(list);
@@ -220,11 +270,13 @@ function render(list){
   body.innerHTML = list.map(function(d){
     var due = getDueInfo(d);
     var can = canAct(d);
+    var locked = isLocked(d);
     var rowCls = due.isOverdue ? ' class="row-overdue"' : (due.isDueToday ? ' class="row-due-today"' : '');
-    var viewBtn = '<button class="btn-small btn-view" type="button" onclick="viewDoc(\''+esc(d.tracking_code)+'\')">View</button>';
-    var fwdBtn = can ? '<button class="btn-small btn-forward" type="button" onclick="openForward(\''+esc(d.tracking_code)+'\')">Forward</button>' : '<button class="btn-small btn-forward" type="button" disabled title="Only if from or sent to your office">Forward</button>';
-    var recvBtn = (can && (d.to_office===MY_OFFICE) && (d.status||"").toLowerCase()!=="received") ? '<button class="btn-small btn-receive" type="button" onclick="doReceive(\''+esc(d.tracking_code)+'\')">Receive</button>' : '';
-    var retBtn = can ? '<button class="btn-small btn-return" type="button" onclick="openReturn(\''+esc(d.tracking_code)+'\')">Return</button>' : '<button class="btn-small btn-return" type="button" disabled title="Only if from or sent to your office">Return</button>';
+    var c = codeAttr(d.tracking_code);
+    var viewBtn = '<button class="btn-small btn-view" type="button" onclick="viewDoc(decodeURIComponent(\''+c+'\'))">View</button>';
+    var fwdBtn = can ? '<button class="btn-small btn-forward" type="button" onclick="openForward(decodeURIComponent(\''+c+'\'))">Forward</button>' : '<button class="btn-small btn-forward" type="button" disabled title="'+(locked ? 'Already received / returned - locked' : 'Only if from or sent to your office')+'">Forward</button>';
+    var recvBtn = (can && (d.to_office===MY_OFFICE) && (d.status||"").toLowerCase()!=="received") ? '<button class="btn-small btn-receive" type="button" onclick="doReceive(decodeURIComponent(\''+c+'\'))">Receive</button>' : '';
+    var retBtn = can ? '<button class="btn-small btn-return" type="button" onclick="openReturn(decodeURIComponent(\''+c+'\'))">Return</button>' : '<button class="btn-small btn-return" type="button" disabled title="'+(locked ? 'Already received / returned - locked' : 'Only if from or sent to your office')+'">Return</button>';
     return '<tr'+rowCls+'><td><b style="color:#5a1111">'+esc(d.tracking_code)+'</b><br><small style="color:#888">'+fmtDate(d.created_at||d.date_submitted)+'</small></td>'
       + '<td><b>'+esc(d.document_name||"—")+'</b><br><small style="color:#888">'+esc(d.assigned_to||"")+'</small></td>'
       + '<td>'+esc(d.from_office||"—")+' &gt; '+esc(d.to_office||"—")+'</td>'
@@ -253,13 +305,14 @@ function printSlip(){
   if(!selectedDoc) return;
   var d = selectedDoc, due = getDueInfo(d);
   var qrUrl = window.location.origin + "/ctu-dts/track.php?code=" + encodeURIComponent(d.tracking_code);
+  var qrImg = "https://api.qrserver.com/v1/create-qr-code/?size=180x180&data=" + encodeURIComponent(qrUrl);
   var html = '<div style="font-family:Poppins,sans-serif;padding:20px"><h3>Cebu Technological University - Daanbantayan Campus</h3><p>Document Tracking System - Routing Slip</p><hr>'
     + '<p><b>Tracking Code:</b> ' + esc(d.tracking_code) + '</p>'
     + '<p><b>Document:</b> ' + esc(d.document_name) + '</p>'
     + '<p><b>From:</b> ' + esc(d.from_office) + ' <b>To:</b> ' + esc(d.to_office) + '</p>'
     + '<p><b>Assigned To:</b> ' + esc(d.assigned_to||"—") + ' | <b>Reason:</b> ' + esc(d.reason) + ' | <b>Due:</b> ' + esc(due.label) + '</p>'
     + '<p><b>Description:</b> ' + esc(d.description||"—") + '</p>'
-    + '<p>Scan QR: ' + esc(qrUrl) + '</p></div>';
+    + '<p><img src="' + qrImg + '" style="width:180px;height:180px" /></p><p>Scan QR: ' + esc(qrUrl) + '</p></div>';
   var w = window.open("", "_blank");
   w.document.write(html);
   w.document.close();
@@ -269,15 +322,18 @@ function printSlip(){
 function openForward(code){
   var d = findDoc(code); if(!d) return; selectedDoc = d;
   document.getElementById("forwardDocLabel").textContent = d.tracking_code + " - " + (d.document_name||"");
+  document.getElementById("fwdAssigned").value = "";
+  document.getElementById("fwdNote").value = "";
   document.getElementById("forwardModal").classList.remove("hidden");
 }
 async function doForward(){
   var to = document.getElementById("fwdOffice").value;
   if(!to){ showToast("Please select office.", true); return; }
+  if(to === selectedDoc.from_office && to === selectedDoc.to_office){ showToast("Already in this office.", true); return; }
   try{
     var res = await fetch("../update_document_status.php", { method:"POST", headers:{"Content-Type":"application/json"}, body: JSON.stringify({ tracking_code:selectedDoc.tracking_code, action:"forward", to_office:to, assigned_to:document.getElementById("fwdAssigned").value, routing_note:document.getElementById("fwdNote").value }) });
     var data = await res.json();
-    if(data.success){ showToast("Document forwarded to " + to); closeModal("forwardModal"); loadDocs(); } else showToast(data.message||"Failed.", true);
+    if(data.success){ showToast("Document forwarded to " + to); closeModal("forwardModal"); document.getElementById("fwdAssigned").value=""; document.getElementById("fwdNote").value=""; loadDocs(); } else showToast(data.message||"Failed.", true);
   }catch(e){ showToast("Cannot connect to server.", true); }
 }
 async function doReceive(code){
@@ -292,6 +348,7 @@ async function doReceive(code){
 function openReturn(code){
   var d = findDoc(code); if(!d) return; selectedDoc = d;
   document.getElementById("returnDocLabel").textContent = d.tracking_code + " - " + (d.document_name||"");
+  document.getElementById("returnReason").value = "";
   document.getElementById("returnModal").classList.remove("hidden");
 }
 async function doReturn(){
@@ -300,17 +357,22 @@ async function doReturn(){
   try{
     var res = await fetch("../update_document_status.php", { method:"POST", headers:{"Content-Type":"application/json"}, body: JSON.stringify({ tracking_code:selectedDoc.tracking_code, action:"return", routing_note:reason }) });
     var data = await res.json();
-    if(data.success){ showToast("Document returned."); closeModal("returnModal"); loadDocs(); } else showToast(data.message||"Failed.", true);
+    if(data.success){ showToast("Document returned."); closeModal("returnModal"); document.getElementById("returnReason").value=""; loadDocs(); } else showToast(data.message||"Failed.", true);
   }catch(e){ showToast("Cannot connect to server.", true); }
 }
 var scanStream = null, scanRAF = null;
+var scanCanvas = document.createElement("canvas");
+var scanCtx = scanCanvas.getContext("2d", { willReadFrequently: true });
 function openScan(){
   document.getElementById("scanModal").classList.remove("hidden");
+  document.getElementById("scanResult").textContent = "";
+  document.getElementById("scanResult").classList.remove("show");
   startCamera();
 }
 function closeScan(){
   document.getElementById("scanModal").classList.add("hidden");
   if(scanRAF) cancelAnimationFrame(scanRAF);
+  scanRAF = null;
   if(scanStream) scanStream.getTracks().forEach(function(t){ t.stop(); });
   scanStream = null;
 }
@@ -326,11 +388,10 @@ async function startCamera(){
 function scanLoop(){
   var video = document.getElementById("scanVideo");
   if(video.readyState === video.HAVE_ENOUGH_DATA){
-    var canvas = document.createElement("canvas");
-    canvas.width = video.videoWidth; canvas.height = video.videoHeight;
-    var ctx = canvas.getContext("2d"); ctx.drawImage(video, 0, 0, canvas.width, canvas.height);
-    var img = ctx.getImageData(0, 0, canvas.width, canvas.height);
-    var code = jsQR(img.data, canvas.width, canvas.height);
+    scanCanvas.width = video.videoWidth; scanCanvas.height = video.videoHeight;
+    scanCtx.drawImage(video, 0, 0, scanCanvas.width, scanCanvas.height);
+    var img = scanCtx.getImageData(0, 0, scanCanvas.width, scanCanvas.height);
+    var code = jsQR(img.data, scanCanvas.width, scanCanvas.height);
     if(code){ onScanResult(code.data); return; }
   }
   scanRAF = requestAnimationFrame(scanLoop);
@@ -341,13 +402,16 @@ function onScanResult(text){
   var m2 = text.match(/DOC-[A-Z]+-\d+/); if(m2) code = m2[0];
   document.getElementById("scanResult").textContent = "Found: " + code;
   document.getElementById("scanResult").classList.add("show");
-  setTimeout(function(){ closeScan(); viewDoc(code); if(!findDoc(code)){ showToast("Tracking code not found in list. Try Refresh.", true); } }, 600);
+  setTimeout(function(){ closeScan(); if(!findDoc(code)){ showToast("Tracking code not found in list. Try Refresh.", true); return; } viewDoc(code); }, 600);
 }
+/* FIX #9: Manual Search may error na */
 function manualSearch(){
   var code = document.getElementById("manualCode").value.trim();
   if(!code){ showToast("Enter tracking code.", true); return; }
+  if(!findDoc(code)){ showToast("Tracking code not found: " + code + ". Try Refresh.", true); return; }
   closeScan(); viewDoc(code);
 }
+loadMe();
 loadDocs();
 </script>
 </body>
